@@ -10,7 +10,7 @@ Built as a portfolio and practical learning project by Venil Chand, a computing 
 
 The project demonstrates Python programming, web development, relational databases, authentication, role-based permissions, software testing, and Git version control.
 
-**Version 1.0.0-rc1** (release candidate). Guides for installation, administrators, users, security, backups, disaster recovery and the pilot are in **[docs/](docs/README.md)**.
+**Version 1.0.0-rc2** (release candidate; [release notes](docs/RELEASE_NOTES_1.0.0-rc2.md)). Guides for installation, administrators, users, security, backups, disaster recovery and the pilot are in **[docs/](docs/README.md)**.
 
 ---
 

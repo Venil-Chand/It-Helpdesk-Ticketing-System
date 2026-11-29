@@ -74,6 +74,8 @@ tell you.
 
 ## 3. For technicians and administrators
 
+The full day-to-day workflow is in the [technician guide](TECHNICIAN_GUIDE.md).
+
 You see **all** tickets.
 
 * **Dashboard SLA cards** count tickets by SLA state. Click a card to
