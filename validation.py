@@ -30,11 +30,18 @@ MAX_COMMENT_LENGTH = 10_000
 MAX_USERNAME_LENGTH = 150
 MAX_PASSWORD_LENGTH = 1024
 
-# The same minimum setup_accounts.py has always required. The maximum,
-# MAX_PASSWORD_LENGTH above, is far beyond the 64 characters a password
-# manager typically generates, and short enough that hashing it stays fast
-# (Werkzeug's scrypt reads the password once, through PBKDF2-SHA256).
-MIN_PASSWORD_LENGTH = 16
+# Lowered from 16 to 8 by product decision. This application has no
+# multi-factor authentication, so this is a DEVIATION from NIST SP
+# 800-63B-4, which requires at least 15 characters when a password is the
+# only factor (8 is allowed only as part of MFA). See "Password policy"
+# in README.md and docs/SECURITY_CONFIGURATION.md. The blocklist below must
+# cover every accepted length: rebuild it whenever this value is lowered.
+#
+# The maximum, MAX_PASSWORD_LENGTH above, is far beyond the 64 characters
+# a password manager typically generates, and short enough that hashing it
+# stays fast (Werkzeug's scrypt reads the password once, through
+# PBKDF2-SHA256).
+MIN_PASSWORD_LENGTH = 8
 
 # Common and breached passwords, case-folded, one per line. Built offline
 # by scripts/build_password_blocklist.py; see security_data/README.md.
