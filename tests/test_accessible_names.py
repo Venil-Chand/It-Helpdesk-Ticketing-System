@@ -7,6 +7,8 @@ has no label once the user starts typing. Each page is rendered through the
 real routes and templates and its HTML is checked:
 
 * <a href> and <button>: visible text, aria-label or title;
+* every page: at least one heading (h1-h6), so screen-reader users can
+  find the page's title and sections;
 * <input> (not hidden/submit/button), <select>, <textarea>: a <label for>,
   an enclosing <label>, aria-label or aria-labelledby. A field hidden from
   everyone (aria-hidden="true", hidden, Bootstrap's d-none) needs none.
@@ -40,9 +42,12 @@ class _Audit(HTMLParser):
         self.label_depth = 0
         self.fields = []          # (description, id, inside_label, named)
         self.open_named = []      # stack of [description, has_name, text]
+        self.headings = 0
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag in ("h1", "h2", "h3", "h4", "h5", "h6"):
+            self.headings += 1
         if tag == "label":
             self.label_depth += 1
             if attrs.get("for"):
@@ -85,6 +90,8 @@ class _Audit(HTMLParser):
             if not (named or inside_label or
                     (field_id and field_id in self.label_for)):
                 self.problems_found.append(f"no label: {description}")
+        if not self.headings:
+            self.problems_found.append("no heading on the page")
         return self.problems_found
 
 
@@ -92,31 +99,39 @@ def accessibility_problems(html):
     return _Audit().problems(html)
 
 
+def accessibility_problems_in(fragment):
+    return accessibility_problems("<h1>Page</h1>" + fragment)
+
+
 class TestAuditHelper(unittest.TestCase):
     """The checker itself finds what it should and nothing else."""
 
+    def test_page_without_heading_is_reported(self):
+        self.assertEqual(accessibility_problems("<p>Text</p>"),
+                         ["no heading on the page"])
+
     def test_icon_only_link_is_reported(self):
-        self.assertTrue(accessibility_problems(
+        self.assertTrue(accessibility_problems_in(
             '<a href="/"><i class="bi bi-arrow-left"></i></a>'))
 
     def test_icon_link_with_aria_label_passes(self):
-        self.assertEqual(accessibility_problems(
+        self.assertEqual(accessibility_problems_in(
             '<a href="/" aria-label="Back"><i class="bi"></i></a>'), [])
 
     def test_link_with_text_passes(self):
-        self.assertEqual(accessibility_problems(
+        self.assertEqual(accessibility_problems_in(
             '<a href="/"><i class="bi"></i> Back</a>'), [])
 
     def test_placeholder_only_textarea_is_reported(self):
-        self.assertTrue(accessibility_problems(
+        self.assertTrue(accessibility_problems_in(
             '<textarea name="content" placeholder="Write"></textarea>'))
 
     def test_field_hidden_from_everyone_passes(self):
-        self.assertEqual(accessibility_problems(
+        self.assertEqual(accessibility_problems_in(
             '<input name="username" class="d-none" aria-hidden="true">'), [])
 
     def test_labelled_fields_pass(self):
-        self.assertEqual(accessibility_problems(
+        self.assertEqual(accessibility_problems_in(
             '<label for="t">Note</label><textarea id="t" name="c"></textarea>'
             '<label>Role <select name="r"></select></label>'
             '<input type="hidden" name="csrf_token">'
