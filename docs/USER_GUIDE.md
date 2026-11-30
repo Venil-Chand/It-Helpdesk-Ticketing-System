@@ -9,9 +9,10 @@
    password, then your own new password twice. Nothing else is available
    until you do.
 
-Password rules: at least 16 characters, not containing your username,
-and not a common or breached password. Long pass phrases with spaces are
-welcome, and password managers work.
+Password rules: at least 8 characters, not containing your username,
+and not a common or breached password. A longer password is much harder to
+guess, so a pass phrase of several words (spaces are welcome) or a
+password manager's output is the better choice.
 
 * **Forgot your password?** Ask your administrator to reset it. There is
   no email reset.

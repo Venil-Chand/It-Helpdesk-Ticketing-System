@@ -110,7 +110,7 @@ written as `.eml` files to `instance/notification-sink/` after
 - **Web account administration** — administrators create accounts, change roles, deactivate and reactivate accounts and reset passwords in the browser; accounts are never deleted
 - **Self-service password change** — every user can change their own password after entering the current one; other sessions end
 - **Administrative audit log** — an append-only record of every account change and sign-in attempt, who made it and when, with no passwords recorded; filterable by account changes or sign-ins
-- **Password policy** — at least 16 characters, up to 1,024, any characters, with an offline check against 77,339 common and breached passwords; no complexity rules or expiry
+- **Password policy** — at least 8 characters, up to 1,024, any characters, with an offline check against 937,323 common and breached passwords; no complexity rules or expiry. Without MFA, the 8-character minimum is a deliberate deviation from NIST SP 800-63B-4 (see [Password policy](#password-policy))
 - **Forced password changes** — a password set by an administrator must be replaced by its owner before anything else can be done
 - **Administrator recovery** — `flask --app app reset-password USERNAME` recovers a lost password, including the last administrator's, from the server's command line
 - **Audit archiving** — copy events older than the retention period to a verified, checksummed archive without deleting anything
@@ -192,7 +192,7 @@ python setup_accounts.py
 
 If no accounts exist, the program creates the initial `admin` account after prompting for a password.
 
-Passwords must contain at least 16 characters and must not be a common or breached password; see [Password policy](#password-policy).
+Passwords must contain at least 8 characters and must not be a common or breached password; see [Password policy](#password-policy). A long pass phrase is still the better choice.
 
 No fixed default password is created during database initialization.
 
@@ -248,7 +248,7 @@ The script checks the current password before updating the stored password hash.
 ### Password security
 
 - Passwords are entered using Python's `getpass` module.
-- New passwords follow the [Password policy](#password-policy): 16 to 1,024 characters, not common or breached, not containing the username.
+- New passwords follow the [Password policy](#password-policy): 8 to 1,024 characters, not common or breached, not containing the username.
 - Werkzeug hashes passwords before they are stored in SQLite.
 - The new password cannot match the existing password.
 - SQL queries use parameter placeholders to reduce SQL injection risk.
@@ -312,16 +312,29 @@ The same rules apply everywhere a password is set: the web pages, account admini
 
 | Rule | Value |
 |---|---|
-| Minimum length | 16 characters (unchanged from earlier versions) |
+| Minimum length | 8 characters (16 before; lowered by product decision, see *Deviation from NIST guidance* below) |
 | Maximum length | 1,024 characters. That is well over the 64 characters password managers usually generate, and short enough to hash safely. |
 | Characters | Any, including spaces and non-English letters. Length counts characters, not bytes. |
-| Common and breached passwords | Refused, using an offline list of 77,339 entries (see [`security_data/README.md`](security_data/README.md) for sources, checksums and limits). Case is ignored. |
+| Common and breached passwords | Refused, using an offline list of 937,323 entries covering every accepted length from 8 characters (see [`security_data/README.md`](security_data/README.md) for sources, checksums and limits). Case is ignored. |
 | Username | A password containing the account's username (4 or more characters) is refused |
 | Simple patterns | Short repeated blocks (`abcabcabc…`) and straight sequences (`abcdefgh…`) are refused |
 | Complexity rules | None, deliberately. No required digits, symbols or capitals. |
 | Expiry | None, deliberately. Change a password when it may have been exposed. |
 
 Submitted passwords are never sent to any external service. If the blocklist file is missing, setting a password fails with an error instead of silently accepting everything.
+
+Existing passwords are not affected: they are never re-checked at sign-in, and every account keeps its password until it is changed.
+
+#### Deviation from NIST guidance
+
+NIST SP 800-63B-4 requires at least **15 characters** when a password is the only authentication factor, and permits a minimum of 8 only when the password is part of multi-factor authentication. This application has **no multi-factor authentication**, so the 8-character minimum **does not follow that guidance**. It is a deliberate product decision, recorded here so that it is not mistaken for compliance.
+
+What it means:
+
+- **Guessing:** an 8-character password that is not on the blocklist can still be guessed far faster than a long one, above all offline by anyone who obtains a copy of the database or of a backup.
+- **Online attempts:** limited to 5 per minute per client address. There is no per-account lockout, so a guessing attack spread over many addresses is limited only per address.
+- **Unchanged protections:** the blocklist (extended to cover 8 to 15 characters), the username and pattern rules, scrypt hashing, the sign-in and password-change rate limits, sign-in auditing and the forced change of administrator-set passwords.
+- **Returning to the guidance:** add multi-factor authentication, or set `validation.MIN_PASSWORD_LENGTH` back to 15 or more (and rebuild the blocklist as described in `security_data/README.md` whenever the minimum is lowered again).
 
 ### Sign-in auditing
 
@@ -1436,7 +1449,7 @@ python -m unittest tests.test_search_route -v
 | `test_account_administration.py` | 36 | Admin-only access (403 for other roles, nothing changed), CSRF, creating accounts and every refused input, role changes, deactivation and reactivation ending sessions, password resets, self-protection, actor re-checked in the transaction, rollback, audit events and the audit page |
 | `test_password_change.py` | 14 | Current password required, this browser kept and other sessions ended, copied cookies refused, refused changes save nothing, concurrent changes detected, rate limit and CSRF |
 | `test_audit_migration.py` | 8 | Migration 8 keeps every row (including the historical invalid assignee), append-only triggers, schema check, `setup_accounts.py` audit events |
-| `test_password_policy.py` | 26 | 16 to 1,024 characters, any characters, no class rules, offline blocklist (checksum, normalisation, fails closed, case-insensitive), username and pattern rules, the deterministic list builder, and the policy applied by every way of setting a password |
+| `test_password_policy.py` | 44 | 8 to 1,024 characters (7 refused, 8 accepted), any characters, no class rules, offline blocklist (file and content checksums, normalisation, fails closed, case-insensitive, covers 8 to 15 characters), username and pattern rules, the deterministic list builder and its long-only sources, and the 8-character rule in every way of setting a password (setup script, account creation, resets, own and forced changes, operator recovery) with sign-in afterwards |
 | `test_forced_password_change.py` | 23 | Who must change, every other page and form blocked, logout allowed, change restores access, copied cookies, expiry, deactivation, CSRF and rate limit while restricted, migration 9 upgrade, rollback and schema check |
 | `test_login_audit.py` | 16 | Success and failure records, no passwords, cookies or unknown usernames stored, forged forwarded headers ignored, identical responses and dummy hashing for unknown names, rate limit before recording, high-volume failures, audit filters, database failures |
 | `test_reset_password_cli.py` | 17 | Reset ends sessions, forces a change and is audited; lost last administrator recovered; no password arguments or piped input; deactivated, unknown, weak and mismatched refused; atomic rollback; race detection; operator name not spoofable |
@@ -1504,7 +1517,7 @@ Coverage is still not exhaustive. Concurrent migration attempts are tested, but 
 | Database migrations | Versioned, transactional, run explicitly by an operator; never seed accounts |
 | Initial administrator setup | Implemented as a local script |
 | Password changing | In the browser, by administrators, from `setup_accounts.py`, and `flask reset-password` for recovery |
-| Password policy | 16–1,024 characters; offline common/breached-password check; no complexity rules or expiry |
+| Password policy | 8–1,024 characters; offline common/breached-password check covering every accepted length; no complexity rules or expiry. Without MFA, the 8-character minimum deviates from NIST SP 800-63B-4 (15 for password-only) |
 | Forced password change | Required after an administrator sets a password; enforced on every request |
 | Sign-in auditing | Successes and failures recorded without secrets; rate limit applies first |
 | Username enumeration by timing | Mitigated with a dummy hash for unknown names; small residual differences documented |
