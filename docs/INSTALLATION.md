@@ -58,9 +58,8 @@ python setup_accounts.py
 ```
 
 The first account is always called `admin`. The password must be at least
-8 characters, must not contain the username, and must not be a common or
-breached password. For the administrator account, choose a much longer
-pass phrase: there is no multi-factor authentication. Run the script again later to change a password from
+16 characters, must not contain the username, and must not be a common or
+breached password. Run the script again later to change a password from
 the command line.
 
 All other accounts are created by the administrator in the web interface
@@ -110,7 +109,7 @@ builds its own temporary database and runs the application with
 | `Unsafe ... configuration: SECRET_KEY ...` at startup | `.env` is missing or the key is weak. Repeat step 3. |
 | The page says the database schema is not ready (503) | Run `flask --app app init-db`. |
 | `setup_accounts.py` says the schema is not up to date | Run `init-db` first. |
-| A password is refused | It is shorter than 8 characters, contains the username, or is on the blocklist of common passwords. |
+| A password is refused | It is shorter than 16 characters, contains the username, or is on the blocklist of common passwords. |
 | Pages have no styling | The browser cannot reach `cdnjs.cloudflare.com`. |
 | Playwright cannot start Chromium (`libnss3`, `libasound2` missing) | Run `playwright install --with-deps` (needs `sudo`), or install those system libraries. |
 | `reset-password` says to run it in an interactive terminal | Intended: passwords are never read from pipes or arguments. |

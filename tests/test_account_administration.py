@@ -372,7 +372,7 @@ class TestPasswordReset(AccountTestCase):
         before = self.account("bob")
 
         self.reset("bob", confirmation=NEW_PASSWORD + "x")
-        self.reset("bob", password="2-short")  # 7, one under the minimum
+        self.reset("bob", password="too-short")
 
         self.assertEqual(self.account("bob"), before)
         self.assertTrue(self.can_log_in("bob", PASSWORD))

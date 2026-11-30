@@ -47,7 +47,7 @@ systemd `LoadCredential=` and read through `*_FILE` variables.
 | Sessions | Signed cookie with a per-account version; logout, password change and deactivation revoke all sessions; 8-hour maximum | Unit tests, browser tests, mutation tests |
 | CSRF | Token on every form (Flask-WTF), plus referrer checks over HTTPS | Unit tests, browser tests (forged, missing, cross-site) |
 | Headers | `Content-Security-Policy` (`default-src 'none'`, scripts and styles only from self and pinned Bootstrap URLs, `frame-ancestors 'none'`, `object-src 'none'`, `form-action 'self'`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin`, `Permissions-Policy`, `Cross-Origin-Opener-Policy` and `Cross-Origin-Resource-Policy: same-origin`; `Server` header removed by Caddy | Unit tests, browser test (inline script blocked) |
-| Passwords | Werkzeug hashing; at least 8 characters (see section 4: below NIST guidance without MFA); offline blocklist of common and breached passwords covering every accepted length; username not allowed inside | Unit tests, browser tests |
+| Passwords | Werkzeug hashing; at least 16 characters; offline blocklist of common and breached passwords; username not allowed inside | Unit tests, browser tests |
 | Brute force | 5 sign-in and 5 password-change attempts per minute per client address, shared through Redis; **fails closed** (503) if Redis is down | Unit tests, rehearsal |
 | Proxy trust | Only the configured number of proxies from the configured addresses; forged left-most `X-Forwarded-For` ignored | Unit tests, proxy check, rehearsal |
 | Authorisation | Role from the database on every request; users see only their own tickets (404 otherwise); staff-only updates; admin-only pages (403) | Unit tests, browser tests, mutation tests |
@@ -60,15 +60,6 @@ systemd `LoadCredential=` and read through `*_FILE` variables.
 ## 4. What is not in place
 
 * **No multi-factor authentication.**
-* **Password length below NIST guidance.** The minimum password length is
-  8 characters. NIST SP 800-63B-4 requires at least 15 characters when a
-  password is the only factor, and allows 8 only as part of multi-factor
-  authentication. With no MFA, the helpdesk **does not follow** that
-  guidance; this is a deliberate product decision, not compliance. The
-  blocklist covers 8 to 15 characters and every other control is
-  unchanged, but short passwords remain much easier to guess, especially
-  offline from a copied database or backup. To return to the guidance, add
-  MFA or raise `validation.MIN_PASSWORD_LENGTH` to 15 or more.
 * **No independent security review or penetration test.**
 * No account lockout beyond the per-address rate limit (a distributed
   guessing attack from many addresses is limited only per address).

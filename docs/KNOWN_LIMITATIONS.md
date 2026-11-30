@@ -23,10 +23,6 @@
 ## Security
 
 * **No multi-factor authentication.**
-* **Minimum password length of 8 characters, below NIST guidance.** NIST
-  SP 800-63B-4 requires 15 characters for password-only authentication
-  (8 only with MFA). Without MFA this is a deliberate deviation; see
-  [SECURITY_CONFIGURATION.md §4](SECURITY_CONFIGURATION.md#4-what-is-not-in-place).
 * **No independent security review or penetration test** has been carried
   out; only developer-run automated checks.
 * Rate limits are per client address; there is no per-account lockout.
