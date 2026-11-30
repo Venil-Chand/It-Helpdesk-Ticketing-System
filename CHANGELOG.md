@@ -1,0 +1,74 @@
+# Changelog
+
+All notable changes to the IT Helpdesk Ticketing System. Dates are UTC.
+Versions follow [Semantic Versioning](https://semver.org/); the format
+follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [1.0.0] - unreleased (awaiting the owner's approval to tag)
+
+First stable release. Same application as 1.0.0-rc2 plus the interface
+fixes below; no database migration (schema version 10), no new settings,
+no dependency changes.
+
+### Fixed
+- Accessibility: the back-arrow links on the ticket, new-ticket, audit-log
+  and new-account pages have accessible names; the "Add a Note" box has a
+  label; the change-password page has a heading (#21).
+- A standard user's dashboard list is headed "My Tickets" instead of "All
+  Tickets"; the status, priority and SLA filters read "All statuses",
+  "All priorities" and "All SLA statuses" instead of two identical "All"
+  options. Filter values are unchanged, so existing links keep working (#23).
+
+### Documentation
+- Release notes, configuration reference, technician guide,
+  troubleshooting guide, staging acceptance record and deployment handoff
+  for rc2; README "At a Glance", quick local demonstration and local
+  versus production comparison; operator checklist for switching on real
+  email (#22).
+- Release notes, release checklist and deployment-readiness report for
+  1.0.0 (this change).
+
+### Not included
+- #20 (minimum password length 8) and #19 (redis-py 8.2.0) were merged on
+  2026-11-30 and reverted before release (#24): 8 characters without MFA
+  does not follow NIST SP 800-63B-4, and redis-py 8.2.0 cannot be
+  installed with Flask-Limiter 4.1.1. The minimum stays 16 characters.
+
+## [1.0.0-rc2] - 2026-11-29
+
+Tag `v1.0.0-rc2`, commit `4d096be`. Makes the Ubuntu 24.04 deployment work
+under systemd; no application behaviour changes. Details:
+[docs/RELEASE_NOTES_1.0.0-rc2.md](docs/RELEASE_NOTES_1.0.0-rc2.md).
+
+### Added
+- Staging runbook for a fresh Ubuntu 24.04 server, run as root on a
+  disposable VM by a new CI workflow (46 checks).
+- `requirements.lock` with hashes; Python 3.13 via a checksum-verified `uv`.
+- `deploy/scripts/helpdesk-admin`: operator commands through `systemd-run`
+  with `LoadCredential=`.
+
+### Fixed
+- Redis refused the shipped ACL file (comments are not allowed in it).
+- Every production unit refused its own systemd credentials (the private
+  secret-file check now reads the file's ACL).
+
+## [1.0.0-rc1] - 2026-11-28
+
+Tag `v1.0.0-rc1`, commit `7ec6ae2`. First release candidate; it cannot run
+under systemd as shipped (fixed in rc2). Details:
+[docs/RELEASE_NOTES_1.0.0-rc1.md](docs/RELEASE_NOTES_1.0.0-rc1.md).
+
+### Added
+- Tickets with comments, assignment to staff, status workflow, activity
+  history, search, filters, pagination and CSV export.
+- Response SLA tracking and an SLA monitoring dashboard.
+- Database-backed accounts with roles, administrator account management,
+  forced password changes, password recovery, password policy with a
+  breached-password blocklist, and an append-only audit log.
+- Email notifications through a transactional queue and a supervised
+  worker (simulated locally or SMTP).
+- Production operation: Gunicorn behind Caddy, Redis-backed rate limits,
+  health and readiness endpoints, encrypted backups with restore drills,
+  `ops-check` monitoring, systemd units.
+- 17 browser tests and the release rehearsals (backup, production,
+  reliability, mutation).

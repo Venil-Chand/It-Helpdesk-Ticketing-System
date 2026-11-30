@@ -10,7 +10,7 @@ Built as a portfolio and practical learning project by Venil Chand, a computing 
 
 The project demonstrates Python programming, web development, relational databases, authentication, role-based permissions, software testing, and Git version control.
 
-**Version 1.0.0-rc2** (release candidate; [release notes](docs/RELEASE_NOTES_1.0.0-rc2.md)). Guides for installation, administrators, users, security, backups, disaster recovery and the pilot are in **[docs/](docs/README.md)**.
+**Version 1.0.0** ([release notes](docs/RELEASE_NOTES_1.0.0.md), [changelog](CHANGELOG.md)). Guides for installation, administrators, users, security, backups, disaster recovery and the pilot are in **[docs/](docs/README.md)**.
 
 ---
 
@@ -21,8 +21,8 @@ The project demonstrates Python programming, web development, relational databas
 | **What it does** | Users raise IT support tickets; technicians assign, answer and resolve them against a response SLA; administrators manage accounts and read the audit log. Email notifications are queued for every ticket event |
 | **Stack** | Python 3.13, Flask 3.1, SQLite, Gunicorn, Redis (shared sign-in limits), Caddy (HTTPS), systemd |
 | **Security** | scrypt password hashing, 16-character minimum with a breached-password blocklist, CSRF on every form, strict Content-Security-Policy, role and ownership checks on every route, rate-limited sign-in that fails closed, encrypted backups, audit log without secrets |
-| **Verified** | 1,434 unit and integration tests, 17 browser tests, 112 release-rehearsal checks (backup, production, reliability, mutation), a staging runbook run as root on a fresh Ubuntu 24.04 VM in CI, and a browser acceptance run against a live local staging stack ([evidence](docs/STAGING_ACCEPTANCE_1.0.0-rc2.md)) |
-| **Status** | Release candidate, **not deployed**. Accepted for demonstration; a controlled pilot needs a real server ([handoff](docs/DEPLOYMENT_HANDOFF.md)) |
+| **Verified** | 1,453 unit and integration tests, 17 browser tests, 112 release-rehearsal checks (backup, production, reliability, mutation), a staging runbook run as root on a fresh Ubuntu 24.04 VM in CI, and a browser acceptance run against a live local staging stack ([evidence](docs/STAGING_ACCEPTANCE_1.0.0-rc2.md)) |
+| **Status** | Version 1.0.0, **not deployed**. Ready for demonstration; a controlled pilot needs a real server ([readiness](docs/DEPLOYMENT_READINESS_1.0.0.md), [handoff](docs/DEPLOYMENT_HANDOFF.md)) |
 
 ### Quick local demonstration
 
@@ -116,7 +116,7 @@ written as `.eml` files to `instance/notification-sink/` after
 - **Audit archiving** — copy events older than the retention period to a verified, checksummed archive without deleting anything
 - **Email notifications** — ticket creation, assignment, comments, resolution and account-security changes queue notifications in the same database transaction; a separate worker (`flask --app app notifications-send`) delivers them with bounded retries, to a private local folder in development (simulated, never sent) or through SMTP. See [docs/NOTIFICATIONS.md](docs/NOTIFICATIONS.md)
 - **Versioned database migrations** — explicit `flask --app app init-db` and read-only `db-status` commands; upgrades run in one transaction and never seed accounts
-- **Automated tests** — 1,434 unit and integration tests and 17 headless-browser end-to-end tests, covering notifications (events, recipients, queue concurrency, retries, SMTP failures), the application factory, password policy, forced password changes, sign-in auditing, administrator recovery, audit archiving, authentication, authorization, CSRF, account administration, password changes, audit events, search, pagination, CSV export, history, assignment rules, SLA policy and monitoring, and database migrations
+- **Automated tests** — 1,453 unit and integration tests and 17 headless-browser end-to-end tests, covering notifications (events, recipients, queue concurrency, retries, SMTP failures), the application factory, password policy, forced password changes, sign-in auditing, administrator recovery, audit archiving, authentication, authorization, CSRF, account administration, password changes, audit events, search, pagination, CSV export, history, assignment rules, SLA policy and monitoring, and database migrations
 
 ---
 
@@ -711,7 +711,7 @@ it-helpdesk-ticketing-system/
 | `audit_archive.py` | Copies old audit events to a checksummed archive and verifies it; never deletes |
 | `notifications/` | The notification engine: queued in the ticket or account transaction, delivered by a separate worker (see [docs/NOTIFICATIONS.md](docs/NOTIFICATIONS.md)) |
 | `proxy_trust.py` | Believes forwarded headers only from configured proxies |
-| `tests/` | 1,434 automated tests covering notifications, the application factory, account policy and recovery, auth, CSRF, ownership, search, pagination, CSV export, history, assignment, SLA, migrations and production security |
+| `tests/` | 1,453 automated tests covering notifications, the application factory, account policy and recovery, auth, CSRF, ownership, search, pagination, CSV export, history, assignment, SLA, migrations and production security |
 | `e2e/` | 17 end-to-end browser tests (Playwright, headless Chromium) and their harness: a temporary database, the real setup commands and a loopback server per test class |
 | `docs/` | Version 1.0 documentation (index: [docs/README.md](docs/README.md)) |
 
@@ -1413,7 +1413,7 @@ These tests build a separate application for each environment and use temporary 
 
 ## Automated Testing
 
-The project includes 1,434 automated tests (at v1.0.0-rc2) using Python's built-in `unittest` framework, and 17 end-to-end browser tests in `e2e/` that drive the real application in headless Chromium (Playwright). CI runs both on Python 3.13, and validates the Caddy configuration with the real Caddy. How to run the browser tests: [docs/INSTALLATION.md](docs/INSTALLATION.md#7-run-the-tests). Verification results: [rc1 readiness](docs/RELEASE_READINESS_1.0.0-rc1.md) and [rc2 staging acceptance](docs/STAGING_ACCEPTANCE_1.0.0-rc2.md).
+The project includes 1,453 automated tests (at 1.0.0) using Python's built-in `unittest` framework, and 17 end-to-end browser tests in `e2e/` that drive the real application in headless Chromium (Playwright). CI runs both on Python 3.13, and validates the Caddy configuration with the real Caddy. How to run the browser tests: [docs/INSTALLATION.md](docs/INSTALLATION.md#7-run-the-tests). Verification results: [rc1 readiness](docs/RELEASE_READINESS_1.0.0-rc1.md) and [rc2 staging acceptance](docs/STAGING_ACCEPTANCE_1.0.0-rc2.md).
 
 To run the full suite:
 
@@ -1532,7 +1532,7 @@ Coverage is still not exhaustive. Concurrent migration attempts are tested, but 
 | Administrative audit log | Append-only (enforced by triggers); no passwords recorded; archiving without deletion |
 | Ticket assignment | Only active technicians and administrators; enforced in the database transaction; tested |
 | Username reuse | Usernames cannot be renamed or given to a new account while ticket records use them (migration 7) |
-| Automated security testing | 1,434 unit and 17 browser tests (15/15 security mutants killed) covering password policy, forced changes, sign-in auditing, recovery, audit archiving, account administration, password changes, audit events, the application factory, auth, CSRF, ownership, search, pagination, export, history, assignment, SLA, migrations and production security |
+| Automated security testing | 1,453 unit and 17 browser tests (15/15 security mutants killed) covering password policy, forced changes, sign-in auditing, recovery, audit archiving, account administration, password changes, audit events, the application factory, auth, CSRF, ownership, search, pagination, export, history, assignment, SLA, migrations and production security |
 
 **Session limits:** a stolen cookie remains usable until the user logs out, changes their password, is deactivated, or the 8-hour limit passes. Logout cannot target a single device. A request already being processed when a session is revoked may finish. Local development uses plain HTTP, so it must not be exposed to an untrusted network.
 

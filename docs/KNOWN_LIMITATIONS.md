@@ -1,4 +1,4 @@
-# Known Limitations: 1.0.0-rc2
+# Known Limitations: 1.0.0
 
 ## Deployment and operations
 
@@ -48,14 +48,9 @@
   not the resolution time. There are no automatic SLA alert emails.
 * Search covers title and description only; no date-range or assignee
   search. `%` and `_` in a search act as wildcards.
-* **Accessibility (rc2):** four icon-only back links have no accessible
-  name, the comment box has no label, and the change-password page has no
-  heading. Fixed in pull request #21, not in the rc2 tag. No full WCAG
+* **Accessibility:** basic checks only (labels, link and button names,
+  headings, landmarks; the rc2 defects are fixed in 1.0.0). No full WCAG
   audit or screen-reader test has been carried out.
-* **Dashboard wording (rc2):** a standard user's ticket list is headed
-  "All Tickets" although it shows only their own tickets, and the status
-  and priority filters both read just "All". Fixed in pull request
-  #23, not in the rc2 tag.
 * Interface details left as they are: error pages (400, 403, 413, 500)
   are short plain-text pages without navigation, by design, because they
   must work even when the database is unavailable (use the browser's Back
