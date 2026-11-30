@@ -2,8 +2,9 @@
 
 **First stable release of the IT Helpdesk Ticketing System.** The Git tag
 `v1.0.0` and the GitHub release are created only after the owner approves
-[RELEASE_CHECKLIST_1.0.0.md](RELEASE_CHECKLIST_1.0.0.md). Tested commit:
-`90dc626` (verification in
+[RELEASE_CHECKLIST_1.0.0.md](RELEASE_CHECKLIST_1.0.0.md). Release commit
+`b18dd9d` (tested commit `90dc626`, identical except for this
+documentation; verification in
 [DEPLOYMENT_READINESS_1.0.0.md](DEPLOYMENT_READINESS_1.0.0.md)).
 
 **Status:** complete and verified for **local demonstration**, and ready
@@ -63,7 +64,8 @@ Two pull requests were merged on 2026-11-30 and **reverted before release**
 
 ## Verification summary
 
-Tested commit `90dc626` (source tree `a72ccc0`), 2026-11-30:
+Tested commit `90dc626` (source tree `a72ccc0`), 2026-11-30; GitHub CI
+repeated on the release commit `b18dd9d` with the same results:
 
 * Unit and integration tests: 1,453 OK (CI; locally 1 skipped because
   `setfacl` is not installed on the workstation)

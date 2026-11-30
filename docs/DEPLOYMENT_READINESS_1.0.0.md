@@ -16,7 +16,7 @@ server exists. This report keeps those two apart.
 |---|---|
 | Tested commit | `90dc626bc5b9b1fe4a803e95f5ba1073620d91f2` (`main` after PRs #22, #23, #24 and #21) |
 | Source tree | ``a72ccc0399c7f014ddefe2bf6642579766403ef9`` |
-| Release commit | `the merge commit of the pull request that adds this file` (adds this release documentation only; its application code, tests and deployment files are identical to the tested commit) |
+| Release commit (tag target for `v1.0.0`) | `b18dd9d539f5c17615ea88705c6123c29f4c2c36` (merge of PR #25; adds this release documentation only; its application code, tests and deployment files are identical to the tested commit) |
 | Changes since `v1.0.0-rc2` (`4d096be`) outside docs and tests | six page templates (accessibility names, dashboard wording) |
 | Dependencies | `requirements.lock` identical to rc2 (Python 3.13, hash-pinned) |
 | Database schema | version 10, no migration since rc2 |
@@ -48,8 +48,9 @@ no settings inherited from the shell. The same suites ran again in CI on
 
 | Workflow | Commit | Result |
 |---|---|---|
-| Python Helpdesk CI (unit, browser, Caddy validation with 14 proxy checks) | `90dc626` | success, run [46387946302](https://github.com/Venil-Chand/it-helpdesk-ticketing-system/actions/runs/46387946302): 1,453 unit tests OK and 18 harness tests OK, 17/17 browser tests, Caddy boundary checks 14/14 | |
-| Staging runbook as root on a fresh Ubuntu 24.04 VM | `90dc626` | success, run [46388034160](https://github.com/Venil-Chand/it-helpdesk-ticketing-system/actions/runs/46388034160) (manual trigger): installed `90dc626` into `/opt/helpdesk/releases/`, 46/46 acceptance checks including service restarts, rollback switch and no secrets in the journal | |
+| Python Helpdesk CI (unit, browser, Caddy validation with 14 proxy checks) | `90dc626` | success, run [46387946302](https://github.com/Venil-Chand/it-helpdesk-ticketing-system/actions/runs/46387946302): 1,453 unit tests OK and 18 harness tests OK, 17/17 browser tests, Caddy boundary checks 14/14 |
+| Python Helpdesk CI on the release commit | `b18dd9d` | success, run [46400854916](https://github.com/Venil-Chand/it-helpdesk-ticketing-system/actions/runs/46400854916): 1,453 unit tests OK and 18 harness tests OK, 17/17 browser tests, Caddy boundary checks 14/14 |
+| Staging runbook as root on a fresh Ubuntu 24.04 VM | `90dc626` | success, run [46388034160](https://github.com/Venil-Chand/it-helpdesk-ticketing-system/actions/runs/46388034160) (manual trigger): installed `90dc626` into `/opt/helpdesk/releases/`, 46/46 acceptance checks including service restarts, rollback switch and no secrets in the journal |
 
 ## 4. Real-server readiness
 
