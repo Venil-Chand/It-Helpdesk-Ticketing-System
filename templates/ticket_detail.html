@@ -14,8 +14,9 @@
 <div class="d-flex align-items-center mb-3">
 
   <a href="{{ url_for('dashboard.index') }}"
-     class="btn btn-outline-secondary btn-sm me-3">
-    <i class="bi bi-arrow-left"></i>
+     class="btn btn-outline-secondary btn-sm me-3"
+     aria-label="Back to the dashboard" title="Back to the dashboard">
+    <i class="bi bi-arrow-left" aria-hidden="true"></i>
   </a>
 
   <div>
@@ -334,9 +335,12 @@
             value="{{ csrf_token() }}"
           >
 
-          <!-- Comment input -->
+          <!-- Comment input: the label is for screen readers; sighted
+               users see the card heading "Add a Note" -->
+          <label for="comment_content" class="visually-hidden">Note</label>
           <textarea
             class="form-control mb-2"
+            id="comment_content"
             name="content"
             rows="3"
             placeholder="Write what you did, what you found, or any update…"
