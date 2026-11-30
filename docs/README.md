@@ -23,7 +23,7 @@ index points to the right section instead of repeating it.
 | 11 | User acceptance testing checklist | Pilot administrator, sponsor | [UAT_CHECKLIST.md](UAT_CHECKLIST.md) |
 | 11a | Staging acceptance record for rc2 (final acceptance checklist with evidence) | Sponsor, reviewers | [STAGING_ACCEPTANCE_1.0.0-rc2.md](STAGING_ACCEPTANCE_1.0.0-rc2.md) |
 | 12 | Release notes | Everyone | [RELEASE_NOTES_1.0.0-rc2.md](RELEASE_NOTES_1.0.0-rc2.md) (and [rc1](RELEASE_NOTES_1.0.0-rc1.md)) |
-| 13 | Release-readiness report | Sponsor, reviewers | [RELEASE_READINESS_1.0.0-rc1.md](RELEASE_READINESS_1.0.0-rc1.md); rc2 status in [STAGING_ACCEPTANCE_1.0.0-rc2.md](STAGING_ACCEPTANCE_1.0.0-rc2.md) §6 |
+| 13 | Release-readiness report | Sponsor, reviewers | [RELEASE_READINESS_1.0.0-rc1.md](RELEASE_READINESS_1.0.0-rc1.md); rc2 status in [STAGING_ACCEPTANCE_1.0.0-rc2.md](STAGING_ACCEPTANCE_1.0.0-rc2.md) §7 |
 | 14 | Release rehearsals (how to repeat the backup, production, reliability and mutation checks) | Developers, reviewers | [REHEARSALS.md](REHEARSALS.md) |
 
 Other references:

@@ -20,11 +20,11 @@ decided, provided and verified around them.
 
 | # | Decision | Notes |
 |---|---|---|
-| D1 | Approve and merge **PR #21** (accessibility fixes), then tag a new candidate (`v1.0.0-rc3`) | rc2 has four accessibility defects; deploying a tag, not a branch, is required by the runbook |
-| D2 | **PR #20**: keep the 16-character minimum, or accept 8 characters without MFA | 8 deviates from NIST SP 800-63B-4 for password-only sign-in; see the PR. Independent of D1 |
-| D3 | Dependabot PRs #18 (gunicorn 27) and #19 (redis-py 8) | Major versions: merge only with a full CI run and the lock regenerated |
+| D1 | Approve and merge **PR #21** (accessibility fixes) and **PR #23** (dashboard wording), then tag a new candidate (`v1.0.0-rc3`) | rc2 has four accessibility defects and two misleading dashboard labels; both PRs change templates and tests only, no schema or settings. Deploying a tag, not a branch, is required by the runbook |
+| D2 | **PR #20**: keep the 16-character minimum, or accept 8 characters without MFA | 8 deviates from NIST SP 800-63B-4 for password-only sign-in; see the PR. Reviewed 2026-11-30: correct and fully tested (CI green), but its larger blocklist (937,323 entries) uses about 94 MiB per web worker once a password is set, against about 12 MiB now. Independent of D1 |
+| D3 | Dependabot PRs #18 (gunicorn 27) and #19 (redis-py 8) | Major versions: merge only with a full CI run and the lock regenerated. #19 **cannot be installed**: redis-py 8 is outside the range Flask-Limiter's `limits[redis]` accepts (CI: pip "ResolutionImpossible"); close it or wait for a compatible Flask-Limiter release |
 | D4 | Hostname and certificate | Public Let's Encrypt name (default), or an internal CA |
-| D5 | SMTP provider, sender address, and which notifications to send | Until then `NOTIFICATION_DELIVERY=local` (simulated) |
+| D5 | SMTP provider, sender address, and which notifications to send | Until then `NOTIFICATION_DELIVERY=local` (simulated). Switching on: [NOTIFICATIONS.md → operator checklist](NOTIFICATIONS.md#turning-on-real-email-delivery-operator-checklist) |
 | D6 | SLA targets, business hours, data-retention periods (backups, journal, audit log) | Current SLA values are examples |
 | D7 | Named people: server administrators, pilot administrator, holder of the offline backup key | Two people should be able to restore |
 
@@ -67,7 +67,7 @@ From [PRODUCTION_OPERATIONS.md §2 and §14](PRODUCTION_OPERATIONS.md#14-remaini
 | A15 offline key decrypts a backup | — | Key holder retrieves the copy and runs `backup-verify --key-file` |
 
 3. Record the results and sign off in
-   [STAGING_ACCEPTANCE_1.0.0-rc2.md](STAGING_ACCEPTANCE_1.0.0-rc2.md) §6
+   [STAGING_ACCEPTANCE_1.0.0-rc2.md](STAGING_ACCEPTANCE_1.0.0-rc2.md) §7
    (or its successor for the deployed tag).
 
 ## 5. Recommendations found during staging

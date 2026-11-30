@@ -110,12 +110,32 @@ against staging, which has no SMTP server by design.
 | Audit logging | account, sign-in and operational events, without secrets | ✅ |
 | Independent penetration test | not performed | ⏳ |
 
-## 6. Acceptance decision
+## 6. Final completion pass (2026-11-30)
+
+A second pass on the same staging instance, a day later, with the data it
+had accumulated (nothing was reset). Accounts used: the existing
+administrator and four pilot accounts (`pilot-tech1`, `pilot-tech2`,
+`pilot-user1`, `pilot-user2`), each signing in with its stored password.
+
+| Check | Result |
+|---|---|
+| Unit and integration tests, rehearsal harness, release rehearsals (re-run at `4d096be`) | ✅ 1,434 OK (1 skipped: `setfacl` not installed), 18 OK, 112/112 |
+| Browser workflows (`e2e/`, Playwright, Chromium) at `4d096be` | ✅ 17/17 (also 17/17 on the #21 and #23 branches) |
+| `pip-audit --strict --require-hashes -r requirements.lock` (pip-audit 2.10.1) | ✅ no known vulnerabilities |
+| Bandit 1.9.4 on the application code | ✅ 0 high; 13 medium and 10 low, the same false positives as before (SQL built from fixed column lists with `?` placeholders; event names such as `password_reset` read as passwords) |
+| **Pilot acceptance**: all five accounts sign in with the right role; admin creates an account, changes its role, deactivates and reactivates it, cannot deactivate itself, sees every event in the audit log (no passwords stored); full lifecycle (user raises a High ticket → admin assigns `pilot-tech1` → In Progress → technician reply records the first response within the 4-hour target → user reply → Resolved → user sees status, replies and history); a technician assigns a ticket; each user sees only their own tickets (404, list and CSV export); users cannot post status changes or comment on others' tickets; technicians and users get 403 on admin pages; POST without CSRF token 400; no JavaScript or CSP errors | ✅ 71/71 |
+| **Notifications in that run** (worker running, simulated delivery): ticket created → requester and every active staff account; assigned → assignee; technician reply → requester; requester reply → assignee; Resolved → requester; the actor is never notified of their own action; no message for In Progress (only Resolved and Closed notify the requester, by design); accounts with an address → `simulated`, one attempt recorded, `.eml` file addressed correctly with `[SIMULATED]`, the ticket number and link, and **no ticket title or comment text**; admin (no address) → `cancelled` | ✅ included in the 71 |
+| **SMTP drill** on a copy of the staging database: real worker in `smtp` mode against a fake SMTP server on `127.0.0.1` (nothing delivered). 451 → stays pending with a retry time and the error recorded; unreachable server → delivery paused (exit 2) without using an attempt; 250 → `sent`, one message per recipient with the right sender, recipient, subject and link and no ticket title; 550 → `failed`, never retried; `NOTIFICATION_MAX_ATTEMPTS=1` → gives up; STARTTLS + username + password file accepted by `notifications-check-config` without printing the password; `security=none` to a remote host, a missing sender and (in production) a password file readable by others are refused; staging database unchanged | ✅ 24/24 |
+| UI review: every page at 1366 px and 375 px for admin, technician and user, 41 distinct links followed (all 200), server-side validation message on an empty ticket | ✅ 31/31; two wording defects fixed in pull request #23 (see [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md)) |
+| Local start/stop without a terminal: Redis, Gunicorn and the worker run detached (own session, not children of the shell that started them), loopback only, PID files checked against the process start time so a stale file never signals another process | ✅ (staging tool outside the repository) |
+| Database after all of the above | ✅ `integrity_check` ok, 0 foreign-key violations, schema 10 |
+
+## 7. Acceptance decision
 
 | Use | Decision |
 |---|---|
 | Demonstration | **Accepted** |
-| Controlled pilot | **Accepted with conditions**: merge PR #21 (accessibility) and cut a new candidate; complete the items in [DEPLOYMENT_HANDOFF.md](DEPLOYMENT_HANDOFF.md) on the pilot server; decide PR #20 (password length) |
+| Controlled pilot | **Accepted with conditions**: merge PR #21 (accessibility) and PR #23 (dashboard wording) and cut a new candidate; complete the items in [DEPLOYMENT_HANDOFF.md](DEPLOYMENT_HANDOFF.md) on the pilot server; decide PR #20 (password length) |
 | Production | **Not accepted**: needs a real-server deployment with its acceptance checks, an off-server backup location, an SMTP decision, and an independent security review |
 
 Signed off by: ______________________ (owner)  Date: __________

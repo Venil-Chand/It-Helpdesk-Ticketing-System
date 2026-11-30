@@ -52,6 +52,17 @@
   name, the comment box has no label, and the change-password page has no
   heading. Fixed in pull request #21, not in the rc2 tag. No full WCAG
   audit or screen-reader test has been carried out.
+* **Dashboard wording (rc2):** a standard user's ticket list is headed
+  "All Tickets" although it shows only their own tickets, and the status
+  and priority filters both read just "All". Fixed in pull request
+  #23, not in the rc2 tag.
+* Interface details left as they are: error pages (400, 403, 413, 500)
+  are short plain-text pages without navigation, by design, because they
+  must work even when the database is unavailable (use the browser's Back
+  button); a few times (a ticket's "Raised on" and "Last updated", the
+  dashboard's "Created" column) do not repeat the "UTC" label shown
+  elsewhere, although every time is UTC; on a phone the ticket table
+  scrolls sideways inside its own box.
 * Usernames cannot be changed. Accounts cannot be deleted from the web
   interface (deactivate instead).
 * Removing archived audit events is designed but not implemented

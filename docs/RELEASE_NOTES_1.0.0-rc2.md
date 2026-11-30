@@ -55,6 +55,10 @@ repeatable.
   name, the "Add a Note" text box has no label, and the change-password
   page has no heading element. Fixed in pull request #21
   (branch `fix/accessible-names`, awaiting review); not in this tag.
+* **Dashboard wording:** a standard user's list is headed "All Tickets"
+  although it shows only their own, and the status and priority filters
+  both read "All". Fixed in pull request #23 (branch
+  `fix/dashboard-labels`, awaiting review); not in this tag.
 * Everything in [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
 
 ## Status
