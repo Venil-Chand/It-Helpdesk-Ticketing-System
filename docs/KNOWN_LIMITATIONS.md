@@ -1,4 +1,4 @@
-# Known Limitations: 1.0.0-rc1
+# Known Limitations: 1.0.0-rc2
 
 ## Deployment and operations
 
@@ -14,7 +14,11 @@
 * **No "down" migrations.** Undoing a schema upgrade means restoring the
   pre-upgrade backup.
 * Server health (disk, memory, certificate expiry) is not monitored beyond
-  `ops-check`'s disk check; an external uptime check is required.
+  `ops-check`'s disk check; an external uptime check is required. The web
+  unit has no `OnFailure=` alert, so the uptime check is also what notices a
+  web service that systemd has stopped restarting.
+* `ops-check` reports a notification worker that was killed outright only
+  when its heartbeat is 20 minutes old (systemd restarts it at once).
 
 ## Security
 
@@ -43,7 +47,22 @@
   hours, holidays or pausing. Only the first-response time is measured,
   not the resolution time. There are no automatic SLA alert emails.
 * Search covers title and description only; no date-range or assignee
-  search.
+  search. `%` and `_` in a search act as wildcards.
+* **Accessibility (rc2):** four icon-only back links have no accessible
+  name, the comment box has no label, and the change-password page has no
+  heading. Fixed in pull request #21, not in the rc2 tag. No full WCAG
+  audit or screen-reader test has been carried out.
+* **Dashboard wording (rc2):** a standard user's ticket list is headed
+  "All Tickets" although it shows only their own tickets, and the status
+  and priority filters both read just "All". Fixed in pull request
+  #23, not in the rc2 tag.
+* Interface details left as they are: error pages (400, 403, 413, 500)
+  are short plain-text pages without navigation, by design, because they
+  must work even when the database is unavailable (use the browser's Back
+  button); a few times (a ticket's "Raised on" and "Last updated", the
+  dashboard's "Created" column) do not repeat the "UTC" label shown
+  elsewhere, although every time is UTC; on a phone the ticket table
+  scrolls sideways inside its own box.
 * Usernames cannot be changed. Accounts cannot be deleted from the web
   interface (deactivate instead).
 * Removing archived audit events is designed but not implemented
