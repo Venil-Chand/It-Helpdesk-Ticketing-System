@@ -167,9 +167,10 @@
 <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
 
     <!-- Section Heading -->
+    <!-- Staff see every ticket; a standard user sees only their own -->
     <h5 class="mb-0 me-2 fw-bold">
         <i class="bi bi-list-ul me-1"></i>
-        All Tickets
+        {{ 'All Tickets' if g.user and g.user.is_staff else 'My Tickets' }}
     </h5>
 
     <!-- Search and Filter Form -->
@@ -223,7 +224,8 @@
                         selected
                     {% endif %}
                 >
-                    {{ s }}
+                    {# The value stays "All"; only the visible text says which filter it is #}
+                    {{ 'All statuses' if s == 'All' else s }}
                 </option>
 
             {% endfor %}
@@ -250,7 +252,7 @@
                         selected
                     {% endif %}
                 >
-                    {{ p }}
+                    {{ 'All priorities' if p == 'All' else p }}
                 </option>
 
             {% endfor %}
@@ -271,7 +273,7 @@
         >
 
             <option value="" {% if active_sla == 'All' %}selected{% endif %}>
-                All SLA
+                All SLA statuses
             </option>
 
             {% for key, label in (sla_filters|default({})).items() %}
