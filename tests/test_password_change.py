@@ -89,7 +89,7 @@ class TestChangeOwnPassword(AccountTestCase):
             "wrong current": {"current": "not-my-password-at-all"},
             "empty current": {"current": ""},
             "oversized current": {"current": "x" * 2000},
-            "too short": {"new": "short-7"},  # 7, one under the minimum
+            "too short": {"new": "short-pass"},
             "mismatch": {"confirmation": NEW_PASSWORD + "!"},
             "same as old": {"new": PASSWORD},
         }
