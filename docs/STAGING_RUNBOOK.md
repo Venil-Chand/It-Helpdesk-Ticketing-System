@@ -51,7 +51,8 @@ affect `v1.0.0-rc1` as tagged):
 
 You need (decided and available):
 
-* a VM: **Ubuntu 24.04 LTS** (x86-64), 2 vCPU, 2 GB RAM, 20 GB SSD
+* a VM: **Ubuntu 24.04 LTS** (x86-64 or ARM64/aarch64; CI runs this
+  runbook on both), 2 vCPU, 2 GB RAM, 20 GB SSD
   (minimum 1 vCPU, 1 GB RAM + swap); outbound HTTPS to the Ubuntu
   mirrors, `dl.cloudsmith.io`, `github.com`, `pypi.org`/
   `files.pythonhosted.org`, `python-build-standalone` downloads
@@ -104,10 +105,12 @@ change them unless you are deliberately upgrading):
 ```bash
 cat >> /root/helpdesk-staging.vars <<'EOF'
 # --- fixed by this runbook ---
+HELPDESK_ARCH=$(uname -m)
 UV_VERSION=0.10.4
-UV_SHA256=6b52a47358deea1c5e173278bf46b2b489747a59ae31f2a4362ed5c6c1c269f7
+UV_SHA256_x86_64=6b52a47358deea1c5e173278bf46b2b489747a59ae31f2a4362ed5c6c1c269f7
+UV_SHA256_aarch64=c84a6e6405715caa6e2f5ef8e5f29a5d0bc558a954e9f1b5c082b9d4708c222e
 PYTHON_VERSION=3.13.12
-HELPDESK_PYTHON=/opt/helpdesk/python/cpython-3.13.12-linux-x86_64-gnu/bin/python3.13
+HELPDESK_PYTHON=/opt/helpdesk/python/cpython-3.13.12-linux-$HELPDESK_ARCH-gnu/bin/python3.13
 CADDY_KEY_FINGERPRINT=65760C51EDEA2017CEA2CA15155B6D79CA56EA34
 CADDY_MIN_VERSION=2.7.0
 REL=/opt/helpdesk/releases/$RELEASE_COMMIT
@@ -212,13 +215,16 @@ download against its own built-in checksums). Nothing is added to `PATH`:
 <!-- runbook: python -->
 ```bash
 . /root/helpdesk-staging.vars
+# The uv build for this server's processor: x86_64 or aarch64 (ARM64)
+uv_sha256_name=UV_SHA256_$HELPDESK_ARCH
+uv_sha256=${!uv_sha256_name:?no uv checksum recorded for $HELPDESK_ARCH}
 work=$(mktemp -d)
 curl -fsSL -o "$work/uv.tar.gz" \
-    "https://github.com/astral-sh/uv/releases/download/$UV_VERSION/uv-x86_64-unknown-linux-gnu.tar.gz"
-echo "$UV_SHA256  $work/uv.tar.gz" | sha256sum --check --strict -
+    "https://github.com/astral-sh/uv/releases/download/$UV_VERSION/uv-$HELPDESK_ARCH-unknown-linux-gnu.tar.gz"
+echo "$uv_sha256  $work/uv.tar.gz" | sha256sum --check --strict -
 tar -xzf "$work/uv.tar.gz" -C "$work"
 install -d -m 0755 /opt/helpdesk /opt/helpdesk/bin /opt/helpdesk/python
-install -m 0755 "$work/uv-x86_64-unknown-linux-gnu/uv" /opt/helpdesk/bin/uv
+install -m 0755 "$work/uv-$HELPDESK_ARCH-unknown-linux-gnu/uv" /opt/helpdesk/bin/uv
 rm -rf "$work"
 
 /opt/helpdesk/bin/uv python install --no-bin --install-dir /opt/helpdesk/python "$PYTHON_VERSION"
@@ -712,5 +718,14 @@ uv pip compile requirements.txt --python-version 3.13 \
 ```
 
 (The exact command is in the lock's header. Existing pins are kept unless
-`--upgrade` or `--upgrade-package NAME` is added.) An ARM (aarch64)
-server would need its own lock and a CI run on that platform.
+`--upgrade` or `--upgrade-package NAME` is added.)
+
+**ARM64 (aarch64) servers use the same lock.** uv records the SHA-256 of
+*every* file of each pinned version, including the Linux aarch64 wheels
+of the four packages with compiled code (cffi, cryptography, MarkupSafe,
+wrapt), and none of the dependencies is platform-conditional, so
+`pip install --require-hashes -r requirements.lock` installs exactly the
+same versions on both. CI proves it on every change: the unit, browser,
+runbook and demo-install jobs also run on GitHub's `ubuntu-24.04-arm`
+runners. A new dependency with a platform marker would need its own
+check before relying on this.

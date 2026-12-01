@@ -17,8 +17,18 @@ permissions:
 
 jobs:
   test:
-    name: Run Python Tests
-    runs-on: ubuntu-latest
+    name: Run Python Tests${{ matrix.suffix }}
+    # x86-64 and ARM64 (the Oracle Cloud Ampere A1 architecture), both from
+    # the same hash-pinned requirements.lock
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            suffix: ''
+          - runner: ubuntu-24.04-arm
+            suffix: ' (ARM64)'
 
     # CI-only key, not used for production
     env:
@@ -98,8 +108,16 @@ jobs:
           python -m unittest discover -s rehearsals/tests -t . -v
 
   browser:
-    name: Browser workflow tests
-    runs-on: ubuntu-latest
+    name: Browser workflow tests${{ matrix.suffix }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            suffix: ''
+          - runner: ubuntu-24.04-arm
+            suffix: ' (ARM64)'
     # About 2 minutes normally; stop a hung browser or server early
     timeout-minutes: 20
 
