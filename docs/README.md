@@ -22,7 +22,7 @@ index points to the right section instead of repeating it.
 | 10 | Known limitations | Everyone | [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) |
 | 11 | User acceptance testing checklist | Pilot administrator, sponsor | [UAT_CHECKLIST.md](UAT_CHECKLIST.md) |
 | 11a | Staging acceptance record for rc2 (final acceptance checklist with evidence) | Sponsor, reviewers | [STAGING_ACCEPTANCE_1.0.0-rc2.md](STAGING_ACCEPTANCE_1.0.0-rc2.md) |
-| 12 | Release notes and changelog | Everyone | [RELEASE_NOTES_1.0.0.md](RELEASE_NOTES_1.0.0.md), [CHANGELOG.md](../CHANGELOG.md) (earlier: [rc2](RELEASE_NOTES_1.0.0-rc2.md), [rc1](RELEASE_NOTES_1.0.0-rc1.md)) |
+| 12 | Release notes and changelog | Everyone | [RELEASE_NOTES_1.0.1.md](RELEASE_NOTES_1.0.1.md), [CHANGELOG.md](../CHANGELOG.md) (earlier: [1.0.0](RELEASE_NOTES_1.0.0.md), [rc2](RELEASE_NOTES_1.0.0-rc2.md), [rc1](RELEASE_NOTES_1.0.0-rc1.md)) |
 | 13 | Release checklist and deployment-readiness report | Owner, sponsor, reviewers | [RELEASE_CHECKLIST_1.0.0.md](RELEASE_CHECKLIST_1.0.0.md), [DEPLOYMENT_READINESS_1.0.0.md](DEPLOYMENT_READINESS_1.0.0.md) (earlier: [rc1 readiness](RELEASE_READINESS_1.0.0-rc1.md), [rc2 staging acceptance](STAGING_ACCEPTANCE_1.0.0-rc2.md)) |
 | 14 | Release rehearsals (how to repeat the backup, production, reliability and mutation checks) | Developers, reviewers | [REHEARSALS.md](REHEARSALS.md) |
 | 15 | Public demo mode (how it works, safety rules, local try-out) | Everyone, reviewers | [PUBLIC_DEMO.md](PUBLIC_DEMO.md) |

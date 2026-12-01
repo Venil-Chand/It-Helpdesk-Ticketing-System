@@ -4,7 +4,9 @@ All notable changes to the IT Helpdesk Ticketing System. Dates are UTC.
 Versions follow [Semantic Versioning](https://semver.org/); the format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [1.0.1] - 2026-12-01
+
+ARM64 support and a NZ$0 public demo ([release notes](docs/RELEASE_NOTES_1.0.1.md)). No migration, no dependency change, no setting change.
 
 ### Added
 - ARM64 (aarch64) servers, such as Oracle Cloud's Always Free Ampere A1 VMs, are supported. The runbook picks the uv build and Python path for the server's processor, with a pinned checksum for each. `requirements.lock` already carries the aarch64 wheel hashes, so the same lock installs on both architectures. CI runs the unit, browser, runbook and demo-install jobs on `ubuntu-24.04-arm` as well as x86-64.
