@@ -94,6 +94,16 @@
         </li>
         {% endif %}
 
+        {% if demo is defined %}
+        <!-- Public demo only: notifications this account would receive -->
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('demo.inbox') }}">
+            <i class="bi bi-envelope me-1" aria-hidden="true"></i>
+            Inbox (simulated)
+          </a>
+        </li>
+        {% endif %}
+
       </ul>
 
 
@@ -169,12 +179,32 @@
 
   </nav>
 
+  {% if demo is defined %}
+  <!-- Public demo only (HELPDESK_DEMO_MODE=1) -->
+  <div class="demo-banner text-center small py-2 px-3" role="note">
+    <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+    <strong>Public demo</strong> with fictional data.
+    {% if demo.minutes_left is not none %}
+    Your private copy is deleted in about {{ demo.minutes_left }} minute{{ '' if demo.minutes_left == 1 else 's' }}, or when you log out.
+    {% endif %}
+    <a href="{{ demo.source_url }}" class="ms-1" rel="noopener">Get the source code</a>
+  </div>
+  {% endif %}
+
 
   <!-- ---------------------------------------------------
        MAIN CONTENT
   --------------------------------------------------- -->
 
   <main class="container-fluid py-4 px-4">
+
+    {% if demo is defined and request.endpoint in ('admin.users', 'admin.new_user', 'account.change_password') %}
+    <div class="alert alert-secondary" role="note">
+      <i class="bi bi-lock me-1" aria-hidden="true"></i>
+      Account changes are turned off in this public demo, so these forms
+      will not save anything. Run your own copy to try them.
+    </div>
+    {% endif %}
 
     <!-- Flash messages -->
     {% with messages = get_flashed_messages(with_categories=true) %}

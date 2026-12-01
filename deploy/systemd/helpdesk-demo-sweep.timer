@@ -1,0 +1,13 @@
+# PUBLIC DEMO ONLY. Every 5 minutes:
+#   sudo systemctl enable --now helpdesk-demo-sweep.timer
+
+[Unit]
+Description=IT Helpdesk public demo: delete expired copies every 5 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target

@@ -375,11 +375,32 @@ class BlueprintRegistrationTests(unittest.TestCase):
 
         self.assertTrue(found)
 
+        # The public demo's links (helpdesk/demo.py) appear only inside
+        # "{% if demo is defined %}" blocks, which render only when
+        # HELPDESK_DEMO_MODE=1; without it those routes must not exist
+        demo_endpoints = {name for name in found if name.startswith("demo.")}
+        self.assertTrue(demo_endpoints)
+
+        with tempfile.TemporaryDirectory() as demo_dir:
+            demo_app = create_app(environ={
+                **TESTING_ENV,
+                "HELPDESK_DEMO_MODE": "1",
+                "HELPDESK_DEMO_DIR": demo_dir,
+            })
+
+        for app, endpoints in ((self.app, found - demo_endpoints),
+                               (demo_app, found)):
+            with app.test_request_context():
+                for endpoint in sorted(endpoints):
+                    with self.subTest(endpoint=endpoint):
+                        url_for(endpoint, ticket_id=1, user_id=1,
+                                filename="style.css")
+
         with self.app.test_request_context():
-            for endpoint in sorted(found):
-                with self.subTest(endpoint=endpoint):
-                    url_for(endpoint, ticket_id=1, user_id=1,
-                            filename="style.css")
+            for endpoint in sorted(demo_endpoints):
+                with self.subTest(endpoint=endpoint, demo="off"):
+                    with self.assertRaises(BuildError):
+                        url_for(endpoint)
 
     def test_security_hooks_are_registered_once_in_order(self):
         names = [

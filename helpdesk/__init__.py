@@ -22,6 +22,9 @@ Package layout:
     account.py         blueprint "account": change your own password
     admin.py           blueprint "admin": account administration, audit log
     health.py          blueprint "health": /healthz and /readyz
+    demo.py            public demonstration mode, off unless
+                       HELPDESK_DEMO_MODE=1 (blueprint "demo")
+    demo_data.py       the demo's fictional accounts and tickets
     ticket_filters.py  filters and values shared by several blueprints
     cli.py             flask db-status / init-db / assignment-audit
     backup_cli.py      flask backup-create / -verify / -drill / -restore ...
@@ -39,7 +42,7 @@ from flask import Flask
 import security_config
 from sla_storage import parse_stored_utc
 
-from . import account, admin, auth, dashboard, health, reports, tickets
+from . import account, admin, auth, dashboard, demo, health, reports, tickets
 from .cli import register_commands
 from .errors import register_error_handlers
 from .logging_setup import register_request_ids
@@ -90,6 +93,10 @@ def create_app(environ=None, config=None):
     # Stop here, before any request is served, if the configuration is unsafe
     settings = security_config.load_settings(environ)
 
+    # The public demonstration (demo.py) is None, and adds nothing at all,
+    # unless HELPDESK_DEMO_MODE=1
+    demo_settings = demo.load_demo_settings(environ)
+
     app = Flask(__name__, root_path=str(PROJECT_ROOT))
 
     app.config.update(security_config.flask_config(settings))
@@ -112,6 +119,11 @@ def create_app(environ=None, config=None):
     register_error_handlers(app)
     app.add_template_filter(format_utc_time, "utc_time")
 
+    # Demo only: choose the visitor's private database copy before the
+    # signed-in account is loaded from it
+    if demo_settings is not None:
+        demo.register(app, demo_settings)
+
     # Runs after the HTTPS, CSRF and rate-limit checks, before every view
     app.before_request(auth.load_current_user)
 
@@ -121,7 +133,19 @@ def create_app(environ=None, config=None):
     for blueprint in BLUEPRINTS:
         app.register_blueprint(blueprint)
 
-    apply_route_limits(app)
+    if demo_settings is not None:
+        app.register_blueprint(demo.bp)
+
+    apply_route_limits(
+        app, demo.DEMO_ROUTE_LIMITS if demo_settings is not None else None
+    )
+
+    # Demo only: refuse account changes and password sign-in. Applied
+    # after the rate limits, so a refused request is never processed.
+    if demo_settings is not None:
+        demo.apply_restrictions(app)
+        demo.register_commands(app)
+
     register_commands(app)
 
     return app

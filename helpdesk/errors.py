@@ -72,6 +72,24 @@ def request_too_large(error):
     )
 
 
+def too_many_requests(error):
+    """
+    Refuse a request over a rate limit, in plain words.
+
+    The limiter refuses the request before its view runs, so nothing was
+    saved. The limit itself (for example "5 per 1 minute") is not shown.
+    """
+
+    response = plain_error(
+        "Too many attempts from your network address in a short time, so "
+        "this request was refused and nothing was saved. Please wait a "
+        "minute and try again.\n",
+        429
+    )
+    response.headers["Retry-After"] = "60"
+    return response
+
+
 def internal_error(error):
     """
     Answer an unexpected exception without revealing anything about it.
@@ -165,5 +183,6 @@ def register_error_handlers(app):
     app.register_error_handler(400, bad_request)
     app.register_error_handler(403, forbidden)
     app.register_error_handler(413, request_too_large)
+    app.register_error_handler(429, too_many_requests)
     app.register_error_handler(500, internal_error)
     app.register_error_handler(sqlite3.OperationalError, database_not_ready)

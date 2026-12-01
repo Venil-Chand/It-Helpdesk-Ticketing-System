@@ -88,3 +88,29 @@ credentials were left untouched by this verification.
 * No independent security review yet.
 
 Full list: [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
+
+## 7. Addendum: open source and public demo (#27)
+
+On 2026-12-01 the owner decided that 1.0.0 is also the first open-source release (MIT) and includes the optional public demo mode. PR #27 adds:
+
+- the license and community files
+- demo mode, which is off unless `HELPDESK_DEMO_MODE=1` and registers nothing when off
+- the plain-text rate-limit answer
+- demo hosting scripts and documentation
+
+It adds no migration, no dependency change and no setting change for an existing installation. Its branch was verified again in full:
+
+| Check | Where | Result |
+|---|---|---|
+| Unit and integration tests (with Redis) | GitHub CI, Python Helpdesk CI run [46546182041](https://github.com/Venil-Chand/it-helpdesk-ticketing-system/actions/runs/46546182041) and earlier runs on the branch | 1,500 OK (1,453 + 47 demo tests); harness 18 OK; `pip-audit`: no known vulnerabilities |
+| Browser tests (Playwright, Chromium) | same run | 24/24 (17 workflow + 7 demo: roles, isolation between two visitors, logout deletes the copy, keyboard, phone width, no CSP or JavaScript errors) |
+| Caddy configuration and proxy-boundary checks | same run | pass |
+| Staging runbook as root on a fresh Ubuntu 24.04 VM | Staging runbook run [46546182052](https://github.com/Venil-Chand/it-helpdesk-ticketing-system/actions/runs/46546182052) | 46/46 (the new demo sweep units are installed with the others and change nothing unless the demo is turned on) |
+| Release rehearsals | Release rehearsals run [46546297969](https://github.com/Venil-Chand/it-helpdesk-ticketing-system/actions/runs/46546297969) (manual trigger on the branch) | 120/120: backup 32, production 26, reliability 26, mutation 36 |
+| Secrets in the whole Git history | `gitleaks` 8.30.1 (checksum-verified), all refs | No secrets. 4 findings reviewed as false positives: the Caddy repository's public key fingerprint and test-only passwords and keys |
+| Personal data | e-mail and path sweep of tracked files and history | No personal addresses in file content; the author's own address appears only in commit metadata |
+| Dependency licenses | `pip-licenses` on `requirements.lock` | All permissive (BSD, MIT, Apache-2.0 OR BSD, MIT-0); listed in `THIRD_PARTY_NOTICES.md` |
+| Demo from outside | `scripts/verify_public_demo.py http://127.0.0.1:5000 --local --rate-limit`, local demo | 39/39 |
+| Demo server scripts | `bash -n` (also in CI) and shellcheck 0.11 | No findings |
+
+The public demo has **not yet been deployed**. Its on-server checks are listed in [DEMO_DEPLOYMENT.md](DEMO_DEPLOYMENT.md): an outside verification run, a browser check, a reboot, and the pre-announcement security checklist.

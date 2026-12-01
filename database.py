@@ -1,4 +1,5 @@
 
+import contextvars
 import logging
 import sqlite3
 import os
@@ -67,14 +68,61 @@ DB_PATH = configured_db_path()
 MAX_PER_PAGE = 50
 
 
+# ---------------------------------------------------
+# PUBLIC DEMO SANDBOXES
+# ---------------------------------------------------
+#
+# Only the public demonstration (helpdesk/demo.py, HELPDESK_DEMO_MODE=1)
+# sets this. While it serves one visitor's request, every connection
+# opened by get_db() goes to that visitor's private, disposable copy
+# instead of DB_PATH. It is unset everywhere else, so a normal
+# installation always uses DB_PATH exactly as before.
+_sandbox_path = contextvars.ContextVar("helpdesk_demo_sandbox", default=None)
+
+# Largest a demo sandbox may grow, in SQLite pages (4096 bytes by
+# default, so about 10 MB). A visitor cannot fill the server's disk.
+SANDBOX_MAX_PAGES = 2560
+
+
+def use_sandbox(path):
+    """
+    Send this request's connections to `path` (None: back to DB_PATH).
+
+    Returns a token for reset_sandbox(). Called only by the demo.
+    """
+
+    return _sandbox_path.set(path)
+
+
+def reset_sandbox(token):
+    """Undo use_sandbox() at the end of the request."""
+
+    try:
+        _sandbox_path.reset(token)
+    except ValueError:
+        # The token belongs to another context; never leave a sandbox set
+        _sandbox_path.set(None)
+
+
+def active_sandbox_path():
+    """The demo sandbox this request uses, or None (the normal case)."""
+
+    return _sandbox_path.get()
+
+
 def get_db():
     """Connect to the SQLite database."""
 
-    conn = sqlite3.connect(DB_PATH)
+    sandbox = _sandbox_path.get()
+
+    conn = sqlite3.connect(sandbox or DB_PATH)
     conn.row_factory = sqlite3.Row
 
     # SQLite ignores FOREIGN KEY rules unless each connection enables them
     conn.execute("PRAGMA foreign_keys = ON")
+
+    if sandbox:
+        conn.execute(f"PRAGMA max_page_count = {SANDBOX_MAX_PAGES:d}")
 
     return conn
 
