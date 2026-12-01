@@ -74,7 +74,18 @@ EOF
     echo "$commit"
 }
 
+# Each outside check starts three demos from this one address, and the demo
+# allows 5 starts a minute per address (Redis keeps the count across web
+# restarts). So consecutive checks are kept at least 61 seconds apart, as
+# separate visitors would be, rather than weakening the limit.
+last_verify=0
 verify() {
+    local wait=$(( last_verify + 61 - $(date +%s) ))
+    if [[ $wait -gt 0 ]]; then
+        echo "(waiting ${wait}s for the per-minute demo-start limit to reset)"
+        sleep "$wait"
+    fi
+    last_verify=$(date +%s)
     python3 "$REPO/scripts/verify_public_demo.py" "https://$HOST" \
         --cafile "$CA" --cert-min-days 0 "$@"
 }
