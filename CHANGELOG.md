@@ -9,7 +9,9 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 - `docs/PROJECT_STRUCTURE.md`: how the repository is organised, where to make a change, and how to work on it in VS Code.
 - Shared VS Code workspace files in `.vscode/`: the interpreter, the Test Explorer, tasks for the set-up, start, test and syntax-check commands, and debug configurations. They hold no secrets and no machine-specific paths; any other file in `.vscode/` stays personal (`.gitignore`).
-- `website/`, reserved for the GitHub Pages showcase. Nothing in it is built or published yet, and the application never reads it.
+- The project website in `website/`, for GitHub Pages: a static page that presents the helpdesk (features, real screenshots, architecture, technology, test evidence for 1.0.1, installation, open source and the project's background) with light and dark themes, and an in-browser simulation of the employee, technician and administrator roles using the public demo's fictional data. It is plain HTML, CSS and JavaScript with self-hosted fonts: no framework, no build step and no requests to other sites. The application never reads the folder.
+- `.github/workflows/pages.yml`: checks the website on pull requests (`website/tools/check_site.py` for the files, secrets, links and page structure that would be published, its own tests, and browser tests in headless Chromium) and, on `main`, publishes only `website/public` to GitHub Pages. Publishing starts once GitHub Pages is switched on with GitHub Actions as the source.
+- `THIRD_PARTY_NOTICES.md`: the website's typefaces, Atkinson Hyperlegible Next and Mono (SIL Open Font License 1.1).
 
 ## [1.0.1] - 2026-12-01
 

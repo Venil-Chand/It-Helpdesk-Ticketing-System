@@ -36,7 +36,8 @@ it-helpdesk-ticketing-system/
 ├── scripts/               Maintainer scripts: blocklist build, public-demo verifier
 ├── deploy/                Caddy, Gunicorn, systemd, Redis, operator scripts, demo install
 ├── docs/                  Documentation (index: docs/README.md) and screenshots
-├── website/               Reserved for the GitHub Pages showcase; not part of the application
+├── website/               The project website (GitHub Pages): public/ is published,
+│                          tools/ previews and checks it; not part of the application
 ├── .github/               CI workflows and their scripts, issue and PR templates, Dependabot
 ├── .vscode/               Shared VS Code settings, tasks and debug configurations
 ├── requirements.txt       Direct dependencies; requirements.lock pins every package with hashes
@@ -77,7 +78,7 @@ without changing any behaviour.
 | A setting | `security_config.py` or `notifications/settings.py`, and [CONFIGURATION_REFERENCE.md](CONFIGURATION_REFERENCE.md) |
 | A command-line tool | `helpdesk/*_cli.py` |
 | Deployment | `deploy/` and [STAGING_RUNBOOK.md](STAGING_RUNBOOK.md); CI runs the runbook on a fresh Ubuntu machine |
-| The showcase site | `website/` |
+| The project website | `website/public/`, checked and published by `.github/workflows/pages.yml` ([website/README.md](../website/README.md)) |
 
 ### Local files that are never committed
 
@@ -108,7 +109,8 @@ paths:
 - **extensions.json** recommends WSL, Python, Pylance, the Python
   debugger, Ruff (lint warnings only), GitHub Actions and ShellCheck.
 - **tasks.json** (Terminal > Run Task) holds the set-up, start, test and
-  syntax-check commands from the README and CONTRIBUTING.md.
+  syntax-check commands from the README and CONTRIBUTING.md, and the
+  website's preview and checks.
 - **launch.json** (Run and Debug) starts the application, the public
   demo with fictional data, the open test file, or a Flask command under the
   debugger.
