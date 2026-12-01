@@ -4,7 +4,22 @@ All notable changes to the IT Helpdesk Ticketing System. Dates are UTC.
 Versions follow [Semantic Versioning](https://semver.org/); the format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [1.0.0] - unreleased (awaiting the owner's approval to tag)
+## [1.0.1] - 2026-12-01
+
+ARM64 support and a NZ$0 public demo ([release notes](docs/RELEASE_NOTES_1.0.1.md)). No migration, no dependency change, no setting change.
+
+### Added
+- ARM64 (aarch64) servers, such as Oracle Cloud's Always Free Ampere A1 VMs, are supported. The runbook picks the uv build and Python path for the server's processor, with a pinned checksum for each. `requirements.lock` already carries the aarch64 wheel hashes, so the same lock installs on both architectures. CI runs the unit, browser, runbook and demo-install jobs on `ubuntu-24.04-arm` as well as x86-64.
+- `demo-install` workflow: installs the public demo with `install-demo-server.sh` on fresh x86-64 and ARM64 runners, checks it from outside, restarts every service, updates to a new release, and confirms that a release which cannot start is rolled back automatically.
+- `demo-uptime` workflow: free monitoring of the hosted demo (`/healthz` every 3 hours, the full outside check daily) once the `DEMO_URL` repository variable is set.
+- Documentation for a NZ$0 demo: Oracle Cloud Always Free with DuckDNS (allowances, card and idle-instance conditions, console steps, free monitoring and recovery), and an evaluation of Render's free tier as the fallback.
+
+### Fixed
+- `install-demo-server.sh` works on clouds that translate the public address (`PUBLIC_IP`). It uses Oracle's own iptables rules instead of stacking ufw on top, refuses root SSH sign-in when run through `sudo` from an ordinary account, and adds swap only on servers with less than 2 GB of memory.
+- `update-demo-server.sh` rolls back when the new release fails to start; before, the failed start ended the script first.
+- `verify_public_demo.py` accepts `--cafile` and `--cert-min-days`, for test servers with their own certificate authority.
+
+## [1.0.0] - 2026-12-01
 
 First stable release and first open-source release (MIT). The same
 application as 1.0.0-rc2, plus the interface fixes and the optional public

@@ -56,6 +56,11 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
+# Certificates are checked against this computer's trusted authorities,
+# or only the one given with --cafile (a test server with its own CA)
+TLS_CONTEXT = ssl.create_default_context()
+
+
 class Visitor:
     """One browser-like visitor with its own cookies."""
 
@@ -63,7 +68,8 @@ class Visitor:
         self.base = base.rstrip("/")
         self.jar = http.cookiejar.CookieJar()
         self.opener = urllib.request.build_opener(
-            urllib.request.HTTPCookieProcessor(self.jar), NoRedirect())
+            urllib.request.HTTPCookieProcessor(self.jar), NoRedirect(),
+            urllib.request.HTTPSHandler(context=TLS_CONTEXT))
         self.opener.addheaders = [("User-Agent", USER_AGENT)]
 
     def request(self, path, data=None):
@@ -113,9 +119,8 @@ class Visitor:
 
 
 def certificate_days_left(host, port=443):
-    context = ssl.create_default_context()
     with socket.create_connection((host, port), timeout=TIMEOUT) as sock:
-        with context.wrap_socket(sock, server_hostname=host) as tls:
+        with TLS_CONTEXT.wrap_socket(sock, server_hostname=host) as tls:
             expires = ssl.cert_time_to_seconds(tls.getpeercert()["notAfter"])
             return (expires - datetime.now(timezone.utc).timestamp()) / 86400, \
                 tls.version()
@@ -128,7 +133,16 @@ def main():
                         help="skip checks that need the HTTPS front end")
     parser.add_argument("--rate-limit", action="store_true",
                         help="also confirm a 6th quick start is refused")
+    parser.add_argument("--cafile",
+                        help="trust only this CA certificate (a test server)")
+    parser.add_argument("--cert-min-days", type=float, default=7,
+                        help="days the certificate must still be valid "
+                             "(default 7; 0 for short-lived test certificates)")
     args = parser.parse_args()
+
+    global TLS_CONTEXT
+    if args.cafile:
+        TLS_CONTEXT = ssl.create_default_context(cafile=args.cafile)
 
     base = args.base_url.rstrip("/")
     parts = urllib.parse.urlsplit(base)
@@ -143,7 +157,7 @@ def main():
             days, version = certificate_days_left(parts.hostname,
                                                   parts.port or 443)
             check("certificate is trusted by this computer and valid",
-                  days > 7, f"{days:.0f} days left, {version}")
+                  days > args.cert_min_days, f"{days:.1f} days left, {version}")
         except (OSError, ssl.SSLError) as error:
             check("certificate is trusted by this computer and valid", False,
                   type(error).__name__)

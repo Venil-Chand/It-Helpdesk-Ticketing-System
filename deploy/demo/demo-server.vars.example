@@ -9,3 +9,7 @@ REPO_URL=https://github.com/Venil-Chand/it-helpdesk-ticketing-system.git
 RELEASE_TAG=REPLACE-WITH-THE-REVIEWED-TAG
 RELEASE_COMMIT=REPLACE-WITH-THE-40-CHARACTER-COMMIT-OF-THAT-TAG
 OFFSITE_MOUNT=/mnt/helpdesk-offsite
+# Only where the cloud translates the public address and the server sees a
+# private one (Oracle Cloud, AWS): the instance's public IPv4 address, so the
+# install can check that STAGING_HOST points at this server.
+PUBLIC_IP=

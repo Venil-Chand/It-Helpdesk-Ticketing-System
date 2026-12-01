@@ -79,7 +79,10 @@ helpdesk-admin --release "$REL" flask --app app db-status \
     || helpdesk-admin --release "$REL" flask --app app init-db \
         --backup-to "/var/backups/helpdesk/pre-upgrade-$(date -u +%Y%m%dT%H%M%SZ).db"
 switch_to "$REL"
-systemctl start helpdesk-web helpdesk-notifications
+# A release that cannot start makes "systemctl start" fail; that must lead
+# to the health check and the rollback below, not end the script here
+systemctl start helpdesk-web helpdesk-notifications \
+    || echo "=== $RELEASE_TAG did not start cleanly" >&2
 
 # 4. Verify, or roll back
 if healthy; then
@@ -88,9 +91,15 @@ if healthy; then
 else
     echo "=== $RELEASE_TAG did not become ready: rolling back to $PREVIOUS" >&2
     journalctl -u helpdesk-web -n 30 --no-pager -o cat >&2 || true
-    systemctl stop helpdesk-web helpdesk-notifications
+    systemctl stop helpdesk-web helpdesk-notifications || true
+    systemctl reset-failed helpdesk-web helpdesk-notifications 2>/dev/null || true
     switch_to "$PREVIOUS"
     systemctl start helpdesk-web helpdesk-notifications
-    healthy && echo "rolled back; the previous release is serving again" >&2
+    if healthy; then
+        echo "rolled back; the previous release is serving again" >&2
+    else
+        echo "ROLLBACK DID NOT BECOME READY: journalctl -u helpdesk-web" >&2
+        exit 2
+    fi
     exit 1
 fi

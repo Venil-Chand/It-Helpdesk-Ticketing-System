@@ -603,7 +603,7 @@ cookies and headers are never logged.
 ```bash
 NEW=/opt/helpdesk/releases/<new-commit>
 # 1. prepare the new release next to the running one (no downtime yet)
-git clone --branch <tag> <repo> $NEW && /opt/helpdesk/python/cpython-3.13.12-linux-x86_64-gnu/bin/python3.13 -m venv $NEW/.venv
+git clone --branch <tag> <repo> $NEW && /opt/helpdesk/python/cpython-3.13.12-linux-$(uname -m)-gnu/bin/python3.13 -m venv $NEW/.venv
 $NEW/.venv/bin/pip install --require-hashes -r $NEW/requirements.lock
 # 2. back up, verified
 sudo systemctl start helpdesk-backup && journalctl -u helpdesk-backup -n 20

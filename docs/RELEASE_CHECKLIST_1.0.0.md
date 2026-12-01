@@ -41,9 +41,10 @@ decision or action; nothing on this list publishes anything by itself.
 
 ## D1. Public demo (owner authorisation required)
 
-- [x] **Owner** chose the host (DigitalOcean, Sydney, 1 GB, about US$6 a month) and a subdomain of their own domain (2026-12-01)
-- [ ] **Owner:** create the server with the deployment SSH key, and add the DNS record
-- [ ] Install `v1.0.0` with `deploy/demo/install-demo-server.sh` ([DEMO_DEPLOYMENT.md](DEMO_DEPLOYMENT.md))
+- [x] ~~DigitalOcean, Sydney, about US$6 a month~~: replaced by the owner on 2026-12-01 with a **strict NZ$0** plan. The host is Oracle Cloud Always Free (Ampere A1, ARM64, 1 OCPU / 6 GB, Ubuntu 24.04) with a free DuckDNS name and Let's Encrypt; Render free is the fallback ([DEMO_DEPLOYMENT.md](DEMO_DEPLOYMENT.md#hosting-it-for-nz0-oracle-cloud-always-free-arm64-and-duckdns))
+- [ ] ARM64 support merged and released as `v1.0.1`. `v1.0.0`'s runbook pins the x86-64 uv build, so it cannot install on ARM64
+- [ ] **Owner:** Oracle account (home region Sydney), VCN security list (80, 443), A1 instance with the deployment SSH key, and the DuckDNS name set to its public IP
+- [ ] Install `v1.0.1` with `deploy/demo/install-demo-server.sh` ([DEMO_DEPLOYMENT.md](DEMO_DEPLOYMENT.md))
 - [ ] `scripts/verify_public_demo.py https://<host>` from outside: every check passes; browser check on desktop and phone; reboot check
 - [ ] Add the demo address to the README and the GitHub release
 

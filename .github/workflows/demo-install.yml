@@ -1,0 +1,44 @@
+name: Public demo install
+
+# Installs the public demo with deploy/demo/install-demo-server.sh on fresh
+# x86-64 and ARM64 (Ampere-class) Ubuntu 24.04 runners, checks it from the
+# outside, restarts every service, updates it and rolls a broken release
+# back. See .github/scripts/demo-install-check.sh.
+
+on:
+  workflow_dispatch:
+
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'deploy/**'
+      - 'docs/STAGING_RUNBOOK.md'
+      - 'helpdesk/demo.py'
+      - 'helpdesk/demo_data.py'
+      - 'scripts/verify_public_demo.py'
+      - 'requirements.lock'
+      - '.github/scripts/**'
+      - '.github/workflows/demo-install.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: Demo install (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install, verify, restart, update and roll back
+        run: sudo --preserve-env=GITHUB_ACTIONS,RUNNER_ENVIRONMENT bash .github/scripts/demo-install-check.sh

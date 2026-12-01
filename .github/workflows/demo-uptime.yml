@@ -1,0 +1,41 @@
+name: Public demo uptime
+
+# Free uptime monitoring for the hosted public demo (docs/DEMO_DEPLOYMENT.md).
+# Does nothing until the repository variable DEMO_URL is set, for example
+# https://helpdesk-demo.example.org (Settings > Secrets and variables >
+# Actions > Variables). A failed run emails the repository owner.
+#
+# Every 3 hours: /healthz. Once a day and on manual runs: the full outside
+# check, scripts/verify_public_demo.py (it creates at most three private
+# demo copies and deletes them again by logging out).
+# GitHub pauses scheduled workflows after 60 days without repository activity.
+
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+    - cron: '41 19 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check the public demo
+    if: vars.DEMO_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DEMO_URL: ${{ vars.DEMO_URL }}
+      FULL: ${{ github.event_name == 'workflow_dispatch' || github.event.schedule == '41 19 * * *' }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Health
+        run: curl -fsS --max-time 20 --retry 3 --retry-delay 30 --retry-all-errors "$DEMO_URL/healthz"
+
+      - name: Full outside verification
+        if: env.FULL == 'true'
+        run: python3 scripts/verify_public_demo.py "$DEMO_URL"
