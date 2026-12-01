@@ -20,6 +20,8 @@ pip install --require-hashes -r requirements.lock
 export SECRET_KEY=$(python3 -c "import secrets; print(secrets.token_hex(32))")
 ```
 
+[PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md) explains where everything lives and where to make a change. If you use VS Code, the repository's `.vscode/` folder selects the interpreter and provides the tasks, tests and debug configurations: see [Working in Visual Studio Code](docs/PROJECT_STRUCTURE.md#working-in-visual-studio-code).
+
 To run the application, see the quick start in the [README](README.md#quick-local-demonstration). To try the public-demo mode locally, see [PUBLIC_DEMO.md](docs/PUBLIC_DEMO.md#try-it-on-your-own-computer).
 
 ## Run the checks CI runs

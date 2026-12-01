@@ -1,0 +1,76 @@
+{
+    // Debug configurations (Run and Debug view, F5). Secrets come from .env,
+    // which is gitignored; create it with the task
+    // "Set up: create .env with a new random SECRET_KEY".
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Helpdesk: run locally (python app.py)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/app.py",
+            "cwd": "${workspaceFolder}",
+            "envFile": "${workspaceFolder}/.env",
+            "console": "integratedTerminal",
+            "jinja": true,
+            "justMyCode": true
+        },
+        {
+            // Fictional data only, in its own database under /tmp. The demo
+            // folder must be outside the code folder (helpdesk/demo.py).
+            "name": "Helpdesk: public demo mode, fictional data",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/app.py",
+            "cwd": "${workspaceFolder}",
+            "envFile": "${workspaceFolder}/.env",
+            "env": {
+                "HELPDESK_DEMO_MODE": "1",
+                "HELPDESK_DEMO_DIR": "/tmp/helpdesk-demo/sandboxes",
+                "HELPDESK_DATABASE_PATH": "/tmp/helpdesk-demo/shared.db"
+            },
+            "preLaunchTask": "Demo: prepare the shared demo database",
+            "console": "integratedTerminal",
+            "jinja": true,
+            "justMyCode": true
+        },
+        {
+            "name": "Tests: debug the open test file (tests/)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "unittest",
+            "args": ["discover", "-v", "-s", "tests", "-p", "${fileBasename}"],
+            "cwd": "${workspaceFolder}",
+            "envFile": "${workspaceFolder}/.env",
+            "console": "integratedTerminal",
+            "justMyCode": false
+        },
+        {
+            "name": "Flask CLI: debug a command",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "flask",
+            "args": ["--app", "app", "${input:flaskCommand}"],
+            "cwd": "${workspaceFolder}",
+            "envFile": "${workspaceFolder}/.env",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        }
+    ],
+    "inputs": [
+        {
+            "id": "flaskCommand",
+            "type": "pickString",
+            "description": "Command for flask --app app",
+            "options": [
+                "db-status",
+                "init-db",
+                "assignment-audit",
+                "ops-check",
+                "notifications-status",
+                "notifications-send"
+            ],
+            "default": "db-status"
+        }
+    ]
+}

@@ -1,0 +1,58 @@
+{
+    // Shared workspace settings. They hold no secrets and no machine-specific
+    // paths: personal preferences belong in your user settings, and local
+    // secrets in .env (gitignored). See docs/PROJECT_STRUCTURE.md.
+
+    // The project's own virtual environment (CONTRIBUTING.md, "Set up")
+    "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+    "python.terminal.activateEnvironment": true,
+    // Debugging and the Test Explorer read SECRET_KEY from .env
+    "python.envFile": "${workspaceFolder}/.env",
+
+    // Test Explorer: the unit and integration suite, as CI runs it
+    // ("python -m unittest discover -s tests"). tests/ is not a package, so
+    // it is also the top-level directory (-t), as on the command line. The
+    // rehearsal harness and the browser tests are tasks: Terminal > Run Task.
+    "python.testing.unittestEnabled": true,
+    "python.testing.pytestEnabled": false,
+    "python.testing.unittestArgs": ["-v", "-s", "./tests", "-t", "./tests", "-p", "test_*.py"],
+    // Keep the Python extension's documented default. Its optional
+    // project-based test mode (with the Python Environments extension)
+    // replaces the -t above with the project folder, where tests/ cannot be
+    // imported, so discovery fails. Takes effect after "Reload Window".
+    "python.useEnvironmentsExtension": false,
+
+    // Keep the existing style. No automatic reformatting: a formatter would
+    // rewrite most files. PEP 8 line length, LF line endings.
+    "editor.formatOnSave": false,
+    "[python]": {
+        "editor.rulers": [79],
+        "editor.tabSize": 4,
+        "editor.insertSpaces": true,
+        "editor.formatOnSave": false
+    },
+    "files.eol": "\n",
+    "files.insertFinalNewline": true,
+    "files.trimTrailingWhitespace": true,
+
+    // systemd unit files read best as INI
+    "files.associations": {
+        "*.service": "ini",
+        "*.timer": "ini"
+    },
+
+    // Generated and local-only files
+    "files.exclude": {
+        "**/__pycache__": true,
+        "**/*.pyc": true
+    },
+    "search.exclude": {
+        "**/.venv": true,
+        "**/instance": true,
+        "security_data/*.gz": true
+    },
+    "files.watcherExclude": {
+        "**/.venv/**": true,
+        "**/instance/**": true
+    }
+}

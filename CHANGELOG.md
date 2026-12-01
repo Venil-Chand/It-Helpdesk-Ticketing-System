@@ -4,6 +4,13 @@ All notable changes to the IT Helpdesk Ticketing System. Dates are UTC.
 Versions follow [Semantic Versioning](https://semver.org/); the format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- `docs/PROJECT_STRUCTURE.md`: how the repository is organised, where to make a change, and how to work on it in VS Code.
+- Shared VS Code workspace files in `.vscode/`: the interpreter, the Test Explorer, tasks for the set-up, start, test and syntax-check commands, and debug configurations. They hold no secrets and no machine-specific paths; any other file in `.vscode/` stays personal (`.gitignore`).
+- `website/`, reserved for the GitHub Pages showcase. Nothing in it is built or published yet, and the application never reads it.
+
 ## [1.0.1] - 2026-12-01
 
 ARM64 support and a NZ$0 public demo ([release notes](docs/RELEASE_NOTES_1.0.1.md)). No migration, no dependency change, no setting change.
