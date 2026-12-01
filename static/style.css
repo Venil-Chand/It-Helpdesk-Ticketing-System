@@ -147,6 +147,38 @@ main.container-fluid {
   white-space: pre-wrap;
 }
 
+/* ── Public demo (HELPDESK_DEMO_MODE=1 only) ── */
+.demo-banner {
+  background-color: #fff3cd;
+  color: #523e02;
+  border-bottom: 1px solid #ffe69c;
+}
+.demo-banner a {
+  color: #523e02;
+  font-weight: 600;
+}
+/* Role buttons: content starts at the top, so the three cards line up */
+.demo-role {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+.demo-role-text {
+  color: #495057;
+}
+.demo-role:hover .demo-role-text,
+.demo-role:focus-visible .demo-role-text {
+  color: inherit;
+}
+.demo-inbox {
+  max-width: 52rem;
+}
+.demo-mail {
+  white-space: pre-wrap;
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
 /* ── Responsive stat sizes ── */
 @media (max-width: 576px) {
   .stat-num { font-size: 1.6rem; }

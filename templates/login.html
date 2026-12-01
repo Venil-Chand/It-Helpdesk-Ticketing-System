@@ -3,6 +3,73 @@
 {% block title %}Login — IT Helpdesk{% endblock %}
 
 {% block content %}
+{% if demo is defined %}
+<!-- ---------------------------------------------------
+     PUBLIC DEMO: choose a role instead of signing in.
+     Only shown when HELPDESK_DEMO_MODE=1 (helpdesk/demo.py).
+--------------------------------------------------- -->
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-10 col-xl-8">
+
+    <div class="card shadow border-0 mt-2">
+
+      <div class="card-header bg-primary text-white text-center py-3">
+        <i class="bi bi-headset fs-2 d-block" aria-hidden="true"></i>
+        <h1 class="h5 mb-0 mt-1 fw-bold">IT Helpdesk &mdash; live demo</h1>
+      </div>
+
+      <div class="card-body p-4">
+
+        <h2 class="h5">Explore the demo</h2>
+        <p class="text-muted">
+          Choose a role. You get your own private copy of a fictional
+          helpdesk, with tickets, comments, assignments, SLA timers and
+          simulated email notifications. Nobody else sees what you do, and
+          your copy is deleted after {{ demo.ttl_minutes }} minutes or when
+          you log out.
+        </p>
+
+        <div class="row g-3">
+          {% for role, icon, blurb in [
+            ('user', 'bi-person', 'Raise tickets, follow their progress and reply to support staff.'),
+            ('technician', 'bi-tools', 'Work the queue: assign tickets, change status, reply and watch the SLA timers.'),
+            ('admin', 'bi-shield-lock', 'Everything a technician can do, plus the account list and audit log (read-only in the demo).'),
+          ] %}
+          <div class="col-12 col-md-4">
+            <form method="POST" action="{{ url_for('demo.start') }}" class="h-100">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="role" value="{{ role }}">
+              <button type="submit" class="btn btn-outline-primary demo-role w-100 h-100 text-start p-3">
+                <span class="d-block fw-semibold mb-1">
+                  <i class="bi {{ icon }} me-1" aria-hidden="true"></i>
+                  Explore as {{ demo.roles[role] }}
+                </span>
+                <span class="d-block small demo-role-text">{{ blurb }}</span>
+              </button>
+            </form>
+          </div>
+          {% endfor %}
+        </div>
+
+        <ul class="small text-muted mt-4 mb-0">
+          <li>Every person, ticket and email address is fictional. Please do not type real personal information.</li>
+          <li>Nothing is emailed: notifications appear in a simulated inbox.</li>
+          <li>Password sign-in, password changes and account administration are turned off in the demo.</li>
+        </ul>
+
+      </div>
+
+      <div class="card-footer text-center small">
+        <a href="{{ demo.source_url }}" rel="noopener">
+          <i class="bi bi-github me-1" aria-hidden="true"></i>Get the source code and run your own copy
+        </a>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+{% else %}
 <div class="row justify-content-center">
   <div class="col-12 col-sm-8 col-md-5 col-lg-4">
 
@@ -95,4 +162,5 @@
 
   </div>
 </div>
+{% endif %}
 {% endblock %}

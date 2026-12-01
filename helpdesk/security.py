@@ -183,7 +183,7 @@ def register_security(app, settings):
         )
 
 
-def apply_route_limits(app):
+def apply_route_limits(app, extra_limits=None):
     """
     Attach per-route rate limits once the blueprints are registered.
 
@@ -192,11 +192,17 @@ def apply_route_limits(app):
     replace the registered view, exactly as "@limiter.limit" did when it
     sat under "@app.route". Wrapping here, per application, keeps each
     application's limits on its own Limiter.
+
+    extra_limits adds more {endpoint: limit} pairs; only the public demo
+    uses it (helpdesk/demo.py DEMO_ROUTE_LIMITS).
     """
 
     limiter = get_limiter(app)
 
-    for endpoint, limit in ROUTE_LIMITS.items():
+    limits = dict(ROUTE_LIMITS)
+    limits.update(extra_limits or {})
+
+    for endpoint, limit in limits.items():
         app.view_functions[endpoint] = limiter.limit(
             limit, methods=["POST"]
         )(app.view_functions[endpoint])
