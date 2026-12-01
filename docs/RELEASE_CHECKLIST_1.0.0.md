@@ -14,6 +14,9 @@ decision or action; nothing on this list publishes anything by itself.
 - [x] README, documentation index and known limitations updated for 1.0.0
 - [x] No database migration since rc2 (schema version 10); `requirements.lock` identical to rc2
 - [x] Tags `v1.0.0-rc1` (`7ec6ae2`) and `v1.0.0-rc2` (`4d096be`) unchanged
+- [x] **Owner** chose to release 1.0.0 with the open-source license and the public demo mode (2026-12-01): license **MIT**; tag after PR #27
+- [ ] **Owner** merges PR #27 (license, public demo mode, community files); the release commit is then `main` after #27, and PR #26 (which recorded `b18dd9d`) is closed as superseded
+- [ ] GitHub CI green on the release commit, and the staging runbook workflow run on it
 
 ## B. Verification (evidence in [DEPLOYMENT_READINESS_1.0.0.md](DEPLOYMENT_READINESS_1.0.0.md))
 
@@ -26,6 +29,7 @@ decision or action; nothing on this list publishes anything by itself.
 - [x] Accessibility and dashboard-wording regression tests fail on rc2 and pass on the release
 - [x] Local staging acceptance with five accounts, full ticket lifecycle and simulated notifications (rc2 stack, 2026-11-30; the release adds template changes only)
 - [x] Staging runbook as root on a fresh Ubuntu 24.04 VM (`staging-runbook` workflow) at `90dc626`: 46/46
+- [x] PR #27 branch: unit 1,500 OK, harness 18, browser 24/24, Caddy checks, pip-audit, staging runbook, release rehearsals, gitleaks, demo verifier 39/39 locally ([DEPLOYMENT_READINESS_1.0.0.md §7](DEPLOYMENT_READINESS_1.0.0.md#7-addendum-open-source-and-public-demo-27))
 
 ## C. Release (owner approval required)
 
@@ -34,6 +38,14 @@ decision or action; nothing on this list publishes anything by itself.
       `git tag -a v1.0.0 <release-commit> -m "IT Helpdesk Ticketing System 1.0.0"` then `git push origin v1.0.0`
 - [ ] Publish the GitHub release from `v1.0.0` with
       [RELEASE_NOTES_1.0.0.md](RELEASE_NOTES_1.0.0.md) as its text (not a pre-release)
+
+## D1. Public demo (owner authorisation required)
+
+- [x] **Owner** chose the host (DigitalOcean, Sydney, 1 GB, about US$6 a month) and a subdomain of their own domain (2026-12-01)
+- [ ] **Owner:** create the server with the deployment SSH key, and add the DNS record
+- [ ] Install `v1.0.0` with `deploy/demo/install-demo-server.sh` ([DEMO_DEPLOYMENT.md](DEMO_DEPLOYMENT.md))
+- [ ] `scripts/verify_public_demo.py https://<host>` from outside: every check passes; browser check on desktop and phone; reboot check
+- [ ] Add the demo address to the README and the GitHub release
 
 ## D. Pilot deployment (separate milestone, owner authorisation required)
 
