@@ -7,6 +7,7 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- The project is open source under the MIT License (`LICENSE`).
 - Public demo mode, off unless `HELPDESK_DEMO_MODE=1`. Visitors choose Employee, Technician or Administrator under "Explore the demo" and get a private, disposable copy of fictional data, deleted on logout or after `HELPDESK_DEMO_TTL_MINUTES`. In demo mode, password sign-in, password changes and every account change are refused, real email is refused, starting a demo and ticket changes are rate limited, and copies are capped in number and size. A simulated inbox shows the notifications. `flask demo-sweep` and `helpdesk-demo-sweep.timer` remove expired copies. See `docs/PUBLIC_DEMO.md` and `docs/DEMO_DEPLOYMENT.md`.
 - `scripts/verify_public_demo.py`: checks a running demo from the outside (TLS, redirects, headers, cookies, private files, role limits).
 - `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `THIRD_PARTY_NOTICES.md`, issue and pull-request templates, and README screenshots.

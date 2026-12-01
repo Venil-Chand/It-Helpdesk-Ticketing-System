@@ -1,6 +1,6 @@
 # Third-party notices
 
-The IT Helpdesk's own code is licensed as stated in [LICENSE](LICENSE). It uses the third-party work below, each under its own license.
+The IT Helpdesk's own code is licensed under the MIT License (see [LICENSE](LICENSE)). It uses the third-party work below, each under its own license.
 
 ## Included in this repository
 
@@ -36,4 +36,4 @@ SecLists is licensed under the MIT License:
 | Flask-Limiter, limits, redis, gunicorn, Deprecated, blinker, ordered-set | MIT |
 | cffi | MIT-0 |
 
-All of them are permissive licenses, compatible with both MIT and Apache-2.0 for this project.
+All of them are permissive licenses, compatible with this project's MIT License.
