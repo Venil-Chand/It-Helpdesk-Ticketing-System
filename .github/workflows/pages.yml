@@ -1,0 +1,103 @@
+name: Website (GitHub Pages)
+
+# The project's showcase website. Only the static files in website/public
+# are published, never the application, the documentation folder or
+# anything else in the repository. The helpdesk itself is not run here.
+#
+# Pull requests: check the site only. Pushes to main (and manual runs on
+# main): check, then publish. Publishing needs GitHub Pages to be switched
+# on with "GitHub Actions" as the source (website/README.md).
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'website/**'
+      - '.github/workflows/pages.yml'
+
+  pull_request:
+    paths:
+      - 'website/**'
+      - '.github/workflows/pages.yml'
+
+  workflow_dispatch:
+
+# Read-only by default; only the publishing job gets more
+permissions:
+  contents: read
+
+# A newer push to the same pull request replaces an older check
+concurrency:
+  group: website-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Check the website
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+
+      # Files, secrets, private data, links, the CSP and the page structure
+      # of exactly the folder that is published (standard library only)
+      - name: Check what will be published
+        run: python website/tools/check_site.py website/public
+
+      - name: Test the checker
+        run: python -m unittest discover -s website/tools -p 'test_check_site.py' -v
+
+      # Playwright is the browser-test dependency the application's CI
+      # already uses (e2e/requirements.txt)
+      - name: Install headless Chromium
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r e2e/requirements.txt
+          python -m playwright install --with-deps --only-shell chromium
+
+      # Desktop and phone layouts, keyboard use, themes, the screenshots,
+      # the showcase and the 404 page, served under the same path as on
+      # GitHub Pages; any request leaving the site fails the tests
+      - name: Run the browser tests
+        run: python -m unittest discover -s website/tools -p 'test_site_browser.py' -v
+
+      - name: Package website/public for GitHub Pages
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: website/public
+
+  deploy:
+    name: Publish to GitHub Pages
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    # Only this job may publish; the github-pages environment accepts
+    # deployments from the default branch only
+    permissions:
+      pages: write      # to create the Pages deployment
+      id-token: write   # to prove to Pages that the deployment came from this workflow
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    # Never cancel a deployment that has started
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
