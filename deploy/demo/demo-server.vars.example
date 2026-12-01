@@ -1,0 +1,11 @@
+# /root/helpdesk-staging.vars for the PUBLIC DEMO server (mode 0600).
+# Read by install-demo-server.sh and update-demo-server.sh, and by every
+# docs/STAGING_RUNBOOK.md step. No secrets here: those are generated on
+# the server into /etc/helpdesk/credentials/.
+STAGING_HOST=helpdesk-demo.example.org
+TLS_MODE=acme
+ACME_EMAIL=you@example.org
+REPO_URL=https://github.com/Venil-Chand/it-helpdesk-ticketing-system.git
+RELEASE_TAG=REPLACE-WITH-THE-REVIEWED-TAG
+RELEASE_COMMIT=REPLACE-WITH-THE-40-CHARACTER-COMMIT-OF-THAT-TAG
+OFFSITE_MOUNT=/mnt/helpdesk-offsite

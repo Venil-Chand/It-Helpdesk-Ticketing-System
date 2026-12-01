@@ -16,6 +16,26 @@ The demo server is **separate from any real helpdesk**: its own server, hostname
 
 No SMTP account and no off-server backup storage are needed (see *Backups* below).
 
+## Install: the scripted way
+
+[`deploy/demo/install-demo-server.sh`](../deploy/demo/install-demo-server.sh) does everything in the next section in one go:
+
+- the base-system settings of runbook phase 1: keys-only SSH, the firewall, automatic security updates and swap
+- then **the runbook's own marked steps**, the same blocks CI runs, with the demo differences
+
+It refuses to run on a server that already has a helpdesk, so it cannot turn a real installation into a demo. It also refuses if the hostname does not resolve to the server.
+
+```bash
+# as root on the new server (Ubuntu 24.04), with the DNS record already in place
+git clone --depth 1 --branch <tag> \
+    https://github.com/Venil-Chand/it-helpdesk-ticketing-system.git /root/helpdesk-src
+install -m 0600 /root/helpdesk-src/deploy/demo/demo-server.vars.example /root/helpdesk-staging.vars
+nano /root/helpdesk-staging.vars      # hostname, ACME email, tag and its commit
+bash /root/helpdesk-src/deploy/demo/install-demo-server.sh
+```
+
+Updates use [`update-demo-server.sh`](../deploy/demo/update-demo-server.sh). It follows the runbook's *Updating to a new release* and switches back to the previous release by itself if the new one is not ready within 60 seconds. The comments at the top of each script give the exact commands.
+
 ## Install: follow the staging runbook, with these changes
 
 Use the runbook's variable file with `STAGING_HOST=<demo hostname>`, `TLS_MODE=acme`, `ACME_EMAIL=<your address>`, and `RELEASE_TAG`/`RELEASE_COMMIT` of the reviewed release that contains demo mode.
@@ -83,8 +103,8 @@ Then open the site in a browser, try each role on a phone-sized window, and chec
 | Reboot | Every unit is enabled and starts by itself; check with the verification script afterwards |
 | Logs | `journalctl -u helpdesk-web` (one JSON line per request, no secrets); Caddy: `/var/log/caddy/helpdesk-access.log` (query strings and Referer removed) |
 | Demo full ("busy") | Logged as `Demo refused a start`. Lower `HELPDESK_DEMO_TTL_MINUTES` or raise `HELPDESK_DEMO_MAX_SANDBOXES`, then `systemctl restart helpdesk-web` |
-| Update to a new release | Runbook section *Updating to a new release* |
-| Roll back | Runbook section *Rolling back* (switches the `current` symlink back; no database change is involved for the demo) |
+| Update to a new release | `deploy/demo/update-demo-server.sh` (automatic rollback if not ready), or the runbook's *Updating to a new release* by hand |
+| Roll back | Runbook section *Rolling back*: switch the `current` symlink back and restart. If the newer release changed the schema, the demo's shared database can simply be recreated empty: it holds no visitor data |
 | Turn the demo off | Remove the `HELPDESK_DEMO_*` lines, `systemctl restart helpdesk-web`, `systemctl disable --now helpdesk-demo-sweep.timer`, delete `/var/lib/helpdesk/demo-sandboxes` |
 | Take it down | Runbook section *Tearing staging down*, then delete the server and the DNS record |
 
