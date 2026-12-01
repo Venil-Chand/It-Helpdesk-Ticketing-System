@@ -32,6 +32,20 @@ sign-in and password changes allow **5 POSTs per minute per client
 address**; passwords **16–1,024 characters**, not on the common/breached
 list, not containing the username; request bodies at most **1 MiB**.
 
+## Public demo (only on a demonstration server)
+
+Never set these on a real installation. Details: [PUBLIC_DEMO.md](PUBLIC_DEMO.md).
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `HELPDESK_DEMO_MODE` | off | `1` turns the public demo on; `0` or unset = off; anything else is refused |
+| `HELPDESK_DEMO_DIR` | — (required in demo mode) | Absolute folder for visitors' private copies, outside the code folder (`/var/lib/helpdesk/demo-sandboxes`) |
+| `HELPDESK_DEMO_TTL_MINUTES` | `60` | Lifetime of one copy, 5–240 |
+| `HELPDESK_DEMO_MAX_SANDBOXES` | `100` | Copies that may exist at once, 1–1000 |
+| `HELPDESK_DEMO_SOURCE_URL` | this repository | "Get the source code" link, plain `https://` only |
+
+In demo mode `NOTIFICATION_DELIVERY` must be `local` or unset.
+
 ## Gunicorn (`deploy/gunicorn.conf.py`)
 
 | Variable | Default | Meaning |

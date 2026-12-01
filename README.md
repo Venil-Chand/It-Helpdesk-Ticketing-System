@@ -12,6 +12,10 @@ The project demonstrates Python programming, web development, relational databas
 
 **Version 1.0.0** ([release notes](docs/RELEASE_NOTES_1.0.0.md), [changelog](CHANGELOG.md)). Guides for installation, administrators, users, security, backups, disaster recovery and the pilot are in **[docs/](docs/README.md)**.
 
+**Try it:** the public demo lets anyone explore the helpdesk as an employee, a technician or an administrator. Each visitor gets a private, disposable copy of fictional data, and no account or password is needed ([how it works](docs/PUBLIC_DEMO.md)). *The hosted demo address will be added here once it is live.* Until then, you can run the same demo on your own computer: see [Try it on your own computer](docs/PUBLIC_DEMO.md#try-it-on-your-own-computer).
+
+![The demo's sign-in page: choose to explore as an employee, a technician or an administrator](docs/screenshots/explore-the-demo.png)
+
 ---
 
 ## At a Glance
@@ -22,7 +26,22 @@ The project demonstrates Python programming, web development, relational databas
 | **Stack** | Python 3.13, Flask 3.1, SQLite, Gunicorn, Redis (shared sign-in limits), Caddy (HTTPS), systemd |
 | **Security** | scrypt password hashing, 16-character minimum with a breached-password blocklist, CSRF on every form, strict Content-Security-Policy, role and ownership checks on every route, rate-limited sign-in that fails closed, encrypted backups, audit log without secrets |
 | **Verified** | 1,453 unit and integration tests, 17 browser tests, 112 release-rehearsal checks (backup, production, reliability, mutation), a staging runbook run as root on a fresh Ubuntu 24.04 VM in CI, and a browser acceptance run against a live local staging stack ([evidence](docs/STAGING_ACCEPTANCE_1.0.0-rc2.md)) |
-| **Status** | Version 1.0.0, **not deployed**. Ready for demonstration; a controlled pilot needs a real server ([readiness](docs/DEPLOYMENT_READINESS_1.0.0.md), [handoff](docs/DEPLOYMENT_HANDOFF.md)) |
+| **Status** | Version 1.0.0. The public demo is deployment-ready and not yet hosted ([demo hosting](docs/DEMO_DEPLOYMENT.md)). An organisation's own installation is ready for a controlled pilot on a real server ([readiness](docs/DEPLOYMENT_READINESS_1.0.0.md), [handoff](docs/DEPLOYMENT_HANDOFF.md)). It has not been used by a real organisation or independently audited |
+
+### Screenshots
+
+All screenshots show the public-demo mode with fictional data.
+
+| | |
+|---|---|
+| ![Technician dashboard with ticket counts, response-SLA summary and the ticket list](docs/screenshots/technician-dashboard.png) | ![A ticket with its SLA status, notes, assignment form and activity history](docs/screenshots/ticket-detail.png) |
+| **Technician dashboard**: ticket counts, response-SLA summary, filters and search | **A ticket**: SLA status, notes, assignment and the append-only activity history |
+| ![An employee's dashboard showing only their own tickets](docs/screenshots/employee-dashboard.png) | ![The simulated inbox with notification emails](docs/screenshots/simulated-inbox.png) |
+| **Employee view**: only their own tickets | **Simulated inbox**: the notification emails the real code would send |
+| ![The administrator's account list, read-only in the demo](docs/screenshots/admin-users.png) | ![The audit log of account changes and sign-ins](docs/screenshots/audit-log.png) |
+| **Account administration** (read-only in the demo) | **Audit log**: account changes and sign-ins, no secrets |
+
+<p align="center"><img src="docs/screenshots/phone-dashboard.png" alt="The dashboard on a phone-sized screen" width="260"></p>
 
 ### Quick local demonstration
 
@@ -70,6 +89,8 @@ written as `.eml` files to `instance/notification-sink/` after
 | Backups and recovery | [BACKUP_AND_RESTORE.md](docs/BACKUP_AND_RESTORE.md), [DISASTER_RECOVERY.md](docs/DISASTER_RECOVERY.md) |
 | Something is wrong | [TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) |
 | What it does not do | [KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) |
+| The public demo | [PUBLIC_DEMO.md](docs/PUBLIC_DEMO.md) (how it works, safety rules), [DEMO_DEPLOYMENT.md](docs/DEMO_DEPLOYMENT.md) (hosting it) |
+| Contribute, report a vulnerability | [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) |
 
 ---
 
@@ -1620,13 +1641,31 @@ This project is being developed incrementally to strengthen practical knowledge 
 - Linux development
 - Git and GitHub workflows
 
-Development has included AI-assisted guidance and code review, with local testing and incremental improvements.
+### How AI assistance was used
+
+This project was built with AI-assisted engineering. The author directed the work: what to build, the requirements, the security rules and the release decisions. Much of the code, the tests and the documentation was drafted with an AI coding assistant (Anthropic's Claude, through Claude Code). Commits it helped write carry a `Co-Authored-By` trailer.
+
+Every change went through a pull request with automated CI: unit, browser and release-rehearsal tests, dependency audit and configuration checks. The test results, not the assistant, are the evidence that the software works. The author reviewed, merged and released the changes.
 
 ---
 
 
 ## Project Status
 
-**Version 1.0.0-rc1 — release candidate (not tagged, not deployed)**
+**Version 1.0.0.** Suitable for a local demonstration and, with the conditions in the [deployment-readiness report](docs/DEPLOYMENT_READINESS_1.0.0.md), for a controlled internal pilot on a real server. The public demo ([PUBLIC_DEMO.md](docs/PUBLIC_DEMO.md)) shows the software with fictional data. It is not an organisation's production helpdesk.
 
-Suitable for a local demonstration and, with the conditions listed in the readiness report, for a controlled internal pilot. **Not ready for public production.** See the [version 1.0 documentation](docs/README.md), the [release notes](docs/RELEASE_NOTES_1.0.0-rc1.md) and the [release-readiness report](docs/RELEASE_READINESS_1.0.0-rc1.md).
+What has **not** happened: use by a real organisation, an independent security audit or penetration test, or any compliance certification. See [KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).
+
+---
+
+## Contributing
+
+Bug reports and focused pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md).
+
+## Security
+
+Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
+
+## License
+
+See [LICENSE](LICENSE). Third-party components and data are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

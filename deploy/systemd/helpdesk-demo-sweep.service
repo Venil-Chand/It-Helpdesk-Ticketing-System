@@ -1,0 +1,41 @@
+# PUBLIC DEMO ONLY (HELPDESK_DEMO_MODE=1). Not for a real installation.
+#
+# Runs "flask demo-sweep": deletes visitors' private demo copies once they
+# are older than HELPDESK_DEMO_TTL_MINUTES. Started every 5 minutes by
+# helpdesk-demo-sweep.timer. See docs/PUBLIC_DEMO.md.
+#
+# The web application also refuses and deletes an expired copy the moment
+# its visitor returns, so this timer only reclaims the disk space of
+# visitors who never came back.
+
+[Unit]
+Description=IT Helpdesk public demo: delete expired visitor copies
+OnFailure=helpdesk-alert@%n.service
+
+[Service]
+Type=oneshot
+User=helpdesk
+Group=helpdesk
+WorkingDirectory=/opt/helpdesk/current
+EnvironmentFile=/etc/helpdesk/helpdesk.env
+LoadCredential=secret-key:/etc/helpdesk/credentials/secret-key
+LoadCredential=redis-uri:/etc/helpdesk/credentials/redis-uri
+Environment=SECRET_KEY_FILE=%d/secret-key
+Environment=RATELIMIT_STORAGE_URI_FILE=%d/redis-uri
+ExecStart=/opt/helpdesk/current/.venv/bin/flask --app app demo-sweep
+TimeoutStartSec=2min
+UMask=0077
+
+# It may delete files in the demo folder only
+ProtectSystem=strict
+ReadWritePaths=/var/lib/helpdesk/demo-sandboxes
+NoNewPrivileges=yes
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+CapabilityBoundingSet=
