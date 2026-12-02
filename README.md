@@ -7,7 +7,7 @@
 
 A Python and Flask web application for managing IT support requests.
 
-Built as a portfolio and practical learning project by Venil Chand, a computing student based in Auckland, New Zealand.
+Built as a portfolio and practical learning project.
 
 The project demonstrates Python programming, web development, relational databases, authentication, role-based permissions, software testing, and Git version control.
 
