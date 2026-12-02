@@ -4,7 +4,7 @@ Browser tests for the website, in headless Chromium.
     python -m unittest discover -s website/tools -p "test_site_browser.py" -v
 
 The site is served from website/public by preview.py, under the same
-/it-helpdesk-ticketing-system/ path GitHub Pages uses, on a random port of
+/It-Helpdesk-Ticketing-System/ path GitHub Pages uses, on a random port of
 127.0.0.1. Every request the page makes to anywhere else is blocked and
 fails the test. Needs Playwright with Chromium (e2e/requirements.txt).
 """

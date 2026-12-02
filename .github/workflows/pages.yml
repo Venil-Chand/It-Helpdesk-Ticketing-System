@@ -49,9 +49,13 @@ jobs:
           python-version: '3.13'
 
       # Files, secrets, private data, links, the CSP and the page structure
-      # of exactly the folder that is published (standard library only)
+      # of exactly the folder that is published (standard library only).
+      # GitHub Pages paths follow the repository's exact name, case
+      # included, so the site's own links are checked against it.
       - name: Check what will be published
-        run: python website/tools/check_site.py website/public
+        env:
+          REPOSITORY_NAME: ${{ github.event.repository.name }}
+        run: python website/tools/check_site.py --repository-name "$REPOSITORY_NAME" website/public
 
       - name: Test the checker
         run: python -m unittest discover -s website/tools -p 'test_check_site.py' -v

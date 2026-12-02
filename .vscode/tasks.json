@@ -97,7 +97,7 @@
             "problemMatcher": []
         },
         {
-            "label": "Website: preview on http://127.0.0.1:8000/it-helpdesk-ticketing-system/",
+            "label": "Website: preview on http://127.0.0.1:8000/It-Helpdesk-Ticketing-System/",
             "detail": "Serves website/public the way GitHub Pages will; stop with Ctrl+C (website/README.md)",
             "type": "shell",
             "command": ".venv/bin/python website/tools/preview.py",
