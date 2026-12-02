@@ -97,6 +97,27 @@
             "problemMatcher": []
         },
         {
+            "label": "Website: preview on http://127.0.0.1:8000/it-helpdesk-ticketing-system/",
+            "detail": "Serves website/public the way GitHub Pages will; stop with Ctrl+C (website/README.md)",
+            "type": "shell",
+            "command": ".venv/bin/python website/tools/preview.py",
+            "problemMatcher": []
+        },
+        {
+            "label": "Website: check what will be published",
+            "detail": "Files, secrets, links and page structure of website/public, then the checker's own tests",
+            "type": "shell",
+            "command": ".venv/bin/python website/tools/check_site.py && .venv/bin/python -m unittest discover -s website/tools -p 'test_check_site.py'",
+            "problemMatcher": []
+        },
+        {
+            "label": "Tests: website in the browser (Playwright, headless Chromium)",
+            "type": "shell",
+            "command": ".venv/bin/python -m unittest discover -s website/tools -p 'test_site_browser.py'",
+            "group": "test",
+            "problemMatcher": []
+        },
+        {
             "label": "Checks: Python syntax and shell scripts, as CI",
             "type": "shell",
             "command": ".venv/bin/python -m compileall -q accounts.py app.py audit_archive.py backups.py csv_export.py database.py migrations.py proxy_trust.py secret_files.py security_config.py setup_accounts.py sla.py sla_storage.py validation.py wsgi.py helpdesk notifications scripts deploy e2e rehearsals && bash -n deploy/scripts/run-backup.sh && for script in deploy/demo/*.sh; do bash -n \"$script\"; done && echo 'Syntax OK'",

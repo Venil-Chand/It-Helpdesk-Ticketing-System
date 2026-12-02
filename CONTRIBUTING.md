@@ -38,6 +38,8 @@ python -m unittest discover -s e2e
 
 Redis-backed rate-limit tests run when `HELPDESK_TEST_REDIS_URL` points at a disposable Redis database (CI uses `redis://127.0.0.1:6379/15`). Otherwise they are skipped. Dependency changes must keep `requirements.lock` hash-pinned and must pass `pip-audit`: see the *Dependency lock* section of [STAGING_RUNBOOK.md](docs/STAGING_RUNBOOK.md).
 
+Changes to the project website in `website/` have their own checks and preview: see [website/README.md](website/README.md).
+
 ## Pull requests
 
 - One topic per pull request, on a branch from `main`.
