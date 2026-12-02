@@ -39,4 +39,11 @@ Thumbs.db
 *.swp
 *.swo
 .idea/
-.vscode/
+
+# VS Code: the shared, secret-free workspace files are committed (see
+# docs/PROJECT_STRUCTURE.md); anything else in .vscode/ stays personal
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json

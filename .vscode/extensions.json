@@ -1,0 +1,13 @@
+{
+    // Recommended extensions. VS Code offers to install them when the folder
+    // is opened; none of them is required to run or test the project.
+    "recommendations": [
+        "ms-vscode-remote.remote-wsl",
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "ms-python.debugpy",
+        "charliermarsh.ruff",
+        "github.vscode-github-actions",
+        "timonwong.shellcheck"
+    ]
+}

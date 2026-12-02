@@ -28,6 +28,8 @@ index points to the right section instead of repeating it.
 | 15 | Public demo mode (how it works, safety rules, local try-out) | Everyone, reviewers | [PUBLIC_DEMO.md](PUBLIC_DEMO.md) |
 | 15a | Hosting the public demo (differences from the staging runbook, checks, operations) | System administrators | [DEMO_DEPLOYMENT.md](DEMO_DEPLOYMENT.md) |
 | 16 | Contributing, security reports, code of conduct, third-party notices | Contributors | [CONTRIBUTING.md](../CONTRIBUTING.md), [SECURITY.md](../SECURITY.md), [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md), [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) |
+| 17 | Project structure (where everything lives, where to make a change) and the VS Code workspace | Contributors, developers | [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) |
+| 18 | Project website (GitHub Pages): preview, checks, updates and publishing | Contributors, maintainers | [website/README.md](../website/README.md) |
 
 Other references:
 

@@ -1,0 +1,127 @@
+{
+    // Start, test and check commands (Terminal > Run Task). They are the
+    // commands in README.md and CONTRIBUTING.md, run with the project's
+    // .venv. Nothing here holds a secret.
+    "version": "2.0.0",
+    "options": { "cwd": "${workspaceFolder}" },
+    "tasks": [
+        {
+            "label": "Set up: create .venv and install the locked dependencies",
+            "detail": "Python 3.13; hash-checked requirements.lock, then Playwright for the browser tests",
+            "type": "shell",
+            "command": "(test -d .venv || python3.13 -m venv .venv) && .venv/bin/python -m pip install --require-hashes -r requirements.lock && .venv/bin/python -m pip install -r e2e/requirements.txt",
+            "problemMatcher": []
+        },
+        {
+            "label": "Set up: create .env with a new random SECRET_KEY",
+            "detail": "Copies .env.example; never overwrites an existing .env",
+            "type": "shell",
+            "command": "if [ -e .env ]; then echo '.env already exists: left unchanged.'; else (umask 077 && key=$(python3 -c 'import secrets; print(secrets.token_hex(32))') && sed \"s/^SECRET_KEY=.*/SECRET_KEY=$key/\" .env.example > .env) && echo 'Created .env (readable only by you) with a new random SECRET_KEY.'; fi",
+            "problemMatcher": []
+        },
+        {
+            "label": "Set up: install Chromium for the browser tests",
+            "detail": "Chromium also needs system libraries: sudo .venv/bin/python -m playwright install-deps chromium",
+            "type": "shell",
+            "command": ".venv/bin/python -m playwright install --only-shell chromium",
+            "problemMatcher": []
+        },
+        {
+            "label": "App: initialise or upgrade the database (init-db)",
+            "type": "shell",
+            "command": ".venv/bin/flask --app app init-db",
+            "problemMatcher": []
+        },
+        {
+            "label": "App: create or manage accounts (setup_accounts.py)",
+            "type": "shell",
+            "command": ".venv/bin/python setup_accounts.py",
+            "problemMatcher": []
+        },
+        {
+            "label": "App: run locally on http://127.0.0.1:5000",
+            "detail": "Needs .env, init-db and an administrator account (README, Quick local demonstration)",
+            "type": "shell",
+            "command": ".venv/bin/python app.py",
+            "problemMatcher": []
+        },
+        {
+            "label": "Demo: prepare the shared demo database",
+            "detail": "Used by the public-demo debug configuration",
+            "type": "shell",
+            "command": "mkdir -p -m 700 /tmp/helpdesk-demo && .venv/bin/flask --app app init-db",
+            "options": {
+                "env": {
+                    "HELPDESK_DEMO_MODE": "1",
+                    "HELPDESK_DEMO_DIR": "/tmp/helpdesk-demo/sandboxes",
+                    "HELPDESK_DATABASE_PATH": "/tmp/helpdesk-demo/shared.db"
+                }
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Demo: run the public demo locally (fictional data)",
+            "detail": "docs/PUBLIC_DEMO.md; throwaway SECRET_KEY; data under /tmp/helpdesk-demo",
+            "type": "shell",
+            "command": "export SECRET_KEY=\"$(python3 -c 'import secrets; print(secrets.token_hex(32))')\" && mkdir -p -m 700 /tmp/helpdesk-demo && .venv/bin/flask --app app init-db && .venv/bin/python app.py",
+            "options": {
+                "env": {
+                    "FLASK_SKIP_DOTENV": "1",
+                    "HELPDESK_DEMO_MODE": "1",
+                    "HELPDESK_DEMO_DIR": "/tmp/helpdesk-demo/sandboxes",
+                    "HELPDESK_DATABASE_PATH": "/tmp/helpdesk-demo/shared.db"
+                }
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Tests: unit and integration",
+            "detail": "python -m unittest discover -s tests (reads SECRET_KEY from .env)",
+            "type": "shell",
+            "command": ".venv/bin/python -m unittest discover -s tests",
+            "group": { "kind": "test", "isDefault": true },
+            "problemMatcher": []
+        },
+        {
+            "label": "Tests: rehearsal harness",
+            "type": "shell",
+            "command": ".venv/bin/python -m unittest discover -s rehearsals/tests -t .",
+            "group": "test",
+            "problemMatcher": []
+        },
+        {
+            "label": "Tests: browser (Playwright, headless Chromium)",
+            "type": "shell",
+            "command": ".venv/bin/python -m unittest discover -s e2e",
+            "group": "test",
+            "problemMatcher": []
+        },
+        {
+            "label": "Website: preview on http://127.0.0.1:8000/it-helpdesk-ticketing-system/",
+            "detail": "Serves website/public the way GitHub Pages will; stop with Ctrl+C (website/README.md)",
+            "type": "shell",
+            "command": ".venv/bin/python website/tools/preview.py",
+            "problemMatcher": []
+        },
+        {
+            "label": "Website: check what will be published",
+            "detail": "Files, secrets, links and page structure of website/public, then the checker's own tests",
+            "type": "shell",
+            "command": ".venv/bin/python website/tools/check_site.py && .venv/bin/python -m unittest discover -s website/tools -p 'test_check_site.py'",
+            "problemMatcher": []
+        },
+        {
+            "label": "Tests: website in the browser (Playwright, headless Chromium)",
+            "type": "shell",
+            "command": ".venv/bin/python -m unittest discover -s website/tools -p 'test_site_browser.py'",
+            "group": "test",
+            "problemMatcher": []
+        },
+        {
+            "label": "Checks: Python syntax and shell scripts, as CI",
+            "type": "shell",
+            "command": ".venv/bin/python -m compileall -q accounts.py app.py audit_archive.py backups.py csv_export.py database.py migrations.py proxy_trust.py secret_files.py security_config.py setup_accounts.py sla.py sla_storage.py validation.py wsgi.py helpdesk notifications scripts deploy e2e rehearsals && bash -n deploy/scripts/run-backup.sh && for script in deploy/demo/*.sh; do bash -n \"$script\"; done && echo 'Syntax OK'",
+            "problemMatcher": []
+        }
+    ]
+}

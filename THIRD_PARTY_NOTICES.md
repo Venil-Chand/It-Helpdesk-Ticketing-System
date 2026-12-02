@@ -18,6 +18,10 @@ SecLists is licensed under the MIT License:
 >
 > THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
+### Atkinson Hyperlegible Next and Atkinson Hyperlegible Mono (website typefaces)
+
+The project website (`website/public/assets/fonts/`) includes the Latin subsets of [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next) and [Atkinson Hyperlegible Mono](https://github.com/googlefonts/atkinson-hyperlegible-next-mono), © The Atkinson Hyperlegible Next Project Authors and The Atkinson Hyperlegible Mono Project Authors, as packaged by Fontsource (`@fontsource-variable/atkinson-hyperlegible-next` 5.3.0 and `@fontsource/atkinson-hyperlegible-mono` 5.3.0). They are licensed under the SIL Open Font License 1.1; the full licence texts are next to the font files and are linked from the website's footer. The application itself does not use them.
+
 ## Loaded by visitors' browsers (not included)
 
 - [Bootstrap](https://getbootstrap.com/) 5.3.2 and [Bootstrap Icons](https://icons.getbootstrap.com/) 1.11.3. Both are MIT licensed, © The Bootstrap Authors, and are loaded from cdnjs with Subresource Integrity hashes.
