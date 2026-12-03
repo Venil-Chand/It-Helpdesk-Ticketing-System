@@ -109,7 +109,8 @@ paths:
 - **extensions.json** recommends WSL, Python, Pylance, the Python
   debugger, Ruff (lint warnings only), GitHub Actions and ShellCheck.
 - **tasks.json** (Terminal > Run Task) holds the set-up, start, test and
-  syntax-check commands from the README and CONTRIBUTING.md, and the
+  syntax-check commands from the README, CONTRIBUTING.md and
+  DEVELOPER_REFERENCE.md, and the
   website's preview and checks.
 - **launch.json** (Run and Debug) starts the application, the public
   demo with fictional data, the open test file, or a Flask command under the

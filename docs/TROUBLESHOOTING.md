@@ -39,7 +39,7 @@ installation problems in [INSTALLATION.md §8](INSTALLATION.md#8-common-installa
 | 403 on an admin page | The account is not an administrator | Expected |
 | 404 for a ticket that exists | A standard user can only open their own tickets | Expected |
 | 413 | Request body over 1 MiB | Shorten the text |
-| 503 "database schema is not ready" | Migrations not applied | `flask --app app db-status`, then `init-db --backup-to …` ([README: migrations](../README.md#upgrading-an-existing-database)) |
+| 503 "database schema is not ready" | Migrations not applied | `flask --app app db-status`, then `init-db --backup-to …` ([developer reference: migrations](DEVELOPER_REFERENCE.md#upgrading-an-existing-database)) |
 | Pages unstyled | Browser cannot reach `cdnjs.cloudflare.com` | Allow it, or accept unstyled pages |
 | A user quotes "reference 3f9c…" | The request ID of a server error | `journalctl -u helpdesk-web | grep 3f9c…` |
 

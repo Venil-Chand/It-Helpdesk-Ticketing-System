@@ -755,5 +755,5 @@ for production. Known risks:
 - **SMTP delivery has never been run against a real provider** in this
   project (by rule: no real email during development).
 - **Business decisions still open:** SMTP provider, notification
-  policies (docs/NOTIFICATIONS.md), SLA policy (README), data-retention
+  policies (docs/NOTIFICATIONS.md), SLA policy (DEVELOPER_REFERENCE.md), data-retention
   periods for backups and logs.

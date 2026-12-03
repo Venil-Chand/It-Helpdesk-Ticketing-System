@@ -1,8 +1,8 @@
 # Security Configuration
 
 The security settings of release 1.0.0-rc1, and what was verified. The
-design reasoning is in the README (*Production Security Configuration*,
-*Security architecture*); server set-up is in
+design reasoning is in [DEVELOPER_REFERENCE.md](DEVELOPER_REFERENCE.md)
+(*Production Security Configuration*, *Security architecture*); server set-up is in
 [PRODUCTION_OPERATIONS.md](PRODUCTION_OPERATIONS.md).
 
 ## 1. Environments
