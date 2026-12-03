@@ -98,8 +98,7 @@ and check:
 - **Keyboard and preferences:** the menu, the skip link, visible focus, the
   theme switch and the system dark mode, and reduced motion.
 - **The page's own features:** the hero clock and its pause button, the
-  screenshot tabs, the "Get it" links, the AI-assistance note in the footer
-  and the 404 page.
+  screenshot tabs, the "Get it" links and the 404 page.
 - **Without JavaScript:** the page is still readable.
 - **The showcase:** a ticket's whole journey across the three roles.
   Typed text is shown as text, never run as HTML.

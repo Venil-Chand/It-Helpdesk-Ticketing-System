@@ -86,12 +86,6 @@ Everything else is in the [documentation index](docs/README.md).
 
 **Version 1.0.1** ([release notes](docs/RELEASE_NOTES_1.0.1.md)). It is ready for a controlled pilot on a real server ([readiness report](docs/DEPLOYMENT_READINESS_1.0.0.md)). More than 1,500 automated tests, including browser tests, run on every change. It has not been used by a real organisation, independently audited or penetration-tested.
 
-## How AI assistance was used
-
-This project was built with AI-assisted engineering. The author directed the work: what to build, the requirements, the security rules and the release decisions. Much of the code, the tests and the documentation was drafted with an AI coding assistant (Anthropic's Claude, through Claude Code). Commits it helped write carry a `Co-Authored-By` trailer.
-
-Every change went through a pull request with automated CI: unit, browser and release-rehearsal tests, dependency audit and configuration checks. The test results, not the assistant, are the evidence that the software works. The author reviewed, merged and released the changes.
-
 ## Contributing and security
 
 Bug reports and focused pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md). Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
