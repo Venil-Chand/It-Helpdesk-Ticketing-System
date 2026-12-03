@@ -33,6 +33,7 @@ website/
 └── tools/                  Never published
     ├── preview.py          Serve public/ locally the way GitHub Pages does
     ├── check_site.py       The checks that run before anything is published
+    ├── stamp_assets.py     Give stylesheet and script links their ?v= version
     ├── test_check_site.py  Tests for those checks
     ├── test_site_browser.py  Browser tests (Playwright, headless Chromium)
     ├── optimize_images.py  Make the WebP screenshots from docs/screenshots/
@@ -111,6 +112,21 @@ screenshots and where to get it. Technical detail belongs in the
 documentation, not here. When a new version is released, update the
 hero's facts list, the "Download version" link in **Get it**, and
 `"version"` in the structured data at the top of the page.
+
+**Styles and scripts.** After changing any file in `public/assets/css/`
+or `public/assets/js/`, run:
+
+```bash
+python3 website/tools/stamp_assets.py
+```
+
+Each stylesheet and script link carries `?v=` and the first 10 hex
+digits of the file's SHA-256 hash. GitHub Pages lets browsers keep files
+for 10 minutes, so without it a returning visitor can get the new page
+with the old stylesheet, and the layout breaks until the cache expires.
+A new version gives the file a new address, which the browser has never
+cached. `check_site.py` refuses a link whose version does not match its
+file, so the workflow will not publish a page that was not stamped.
 
 **Screenshots.** The page shows six of the eight screenshots in
 `docs/screenshots/`. After those change, regenerate the WebP files (this
