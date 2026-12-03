@@ -30,12 +30,14 @@ index points to the right section instead of repeating it.
 | 16 | Contributing, security reports, code of conduct, third-party notices | Contributors | [CONTRIBUTING.md](../CONTRIBUTING.md), [SECURITY.md](../SECURITY.md), [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md), [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) |
 | 17 | Project structure (where everything lives, where to make a change) and the VS Code workspace | Contributors, developers | [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) |
 | 18 | Project website (GitHub Pages): preview, checks, updates and publishing | Contributors, maintainers | [website/README.md](../website/README.md) |
+| 19 | Developer reference (architecture, migrations, SLA definitions, security design, tests) | Developers, reviewers | [DEVELOPER_REFERENCE.md](DEVELOPER_REFERENCE.md) |
 
 Other references:
 
 * [AUDIT_RETENTION.md](AUDIT_RETENTION.md): archiving old audit events.
-* The repository [README](../README.md): architecture, database schema and
-  migrations, SLA definitions, and the design history of each feature.
+* [DEVELOPER_REFERENCE.md](DEVELOPER_REFERENCE.md): architecture, database
+  schema and migrations, SLA definitions, the security design, the tests in
+  each file, and the design history of each feature.
 
 ## What "verified" means in these documents
 
