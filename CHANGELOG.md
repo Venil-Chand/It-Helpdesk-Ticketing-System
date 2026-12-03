@@ -13,6 +13,9 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `.github/workflows/pages.yml`: checks the website on pull requests (`website/tools/check_site.py` for the files, secrets, links and page structure that would be published, its own tests, and browser tests in headless Chromium) and, on `main`, publishes only `website/public` to GitHub Pages. Publishing starts once GitHub Pages is switched on with GitHub Actions as the source.
 - `THIRD_PARTY_NOTICES.md`: the website's typefaces, Atkinson Hyperlegible Next and Mono (SIL Open Font License 1.1).
 
+### Changed
+- Gunicorn 26.2.0 → 27.0.1 (#18), with `requirements.lock` regenerated to match. Gunicorn 27 refuses a request whose `Transfer-Encoding` does not end with `chunked` (400); Caddy never sends one. The rest of the release fixes workers the helpdesk does not use (ASGI, gthread), and every setting in `deploy/gunicorn.conf.py` is unchanged.
+
 ## [1.0.1] - 2026-12-01
 
 ARM64 support and a NZ$0 public demo ([release notes](docs/RELEASE_NOTES_1.0.1.md)). No migration, no dependency change, no setting change.
