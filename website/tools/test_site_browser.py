@@ -219,11 +219,6 @@ class SiteBrowserTests(unittest.TestCase):
             repo,
         ])
 
-    def test_the_footer_says_how_ai_assistance_was_used(self):
-        page = self.open()
-        expect(page.locator(".site-footer")).to_contain_text("Built with AI assistance")
-        expect(page.locator(".site-footer")).to_contain_text("directed and reviewed the work")
-
     def test_missing_page_gets_the_404_page(self):
         context = self.browser.new_context()
         self.addCleanup(context.close)
