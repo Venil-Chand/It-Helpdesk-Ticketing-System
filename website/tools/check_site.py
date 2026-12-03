@@ -4,7 +4,7 @@ Check website/public before it is published to GitHub Pages.
     python3 website/tools/check_site.py                  # website/public
     python3 website/tools/check_site.py path/to/folder
     python3 website/tools/check_site.py --list-external  # also print links
-    python3 website/tools/check_site.py --repository-name It-Helpdesk-Ticketing-System
+    python3 website/tools/check_site.py --repository-name it-helpdesk-ticketing-system
 
 Everything in the folder is published, so the check fails (exit status 1)
 on anything that should not be public or that would be broken:
@@ -41,9 +41,9 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-# The repository's exact name, case included: /it-helpdesk-ticketing-system/
-# is a different address on GitHub Pages, and it does not exist
-BASE_PATH = "/It-Helpdesk-Ticketing-System/"
+# The repository's exact name, case included: GitHub Pages paths are
+# case-sensitive, so a different spelling is a different, missing address
+BASE_PATH = "/it-helpdesk-ticketing-system/"
 SITE_HOST = "venil-chand.github.io"
 DEFAULT_FOLDER = Path(__file__).resolve().parents[1] / "public"
 

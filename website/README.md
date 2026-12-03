@@ -2,7 +2,7 @@
 
 The project website: one static page that presents the IT Helpdesk, with
 an in-browser simulation of its three roles. GitHub Pages serves it at
-`https://venil-chand.github.io/It-Helpdesk-Ticketing-System/` once Pages is
+`https://venil-chand.github.io/it-helpdesk-ticketing-system/` once Pages is
 switched on (see [Publishing](#publishing)).
 
 The website is separate from the application on purpose:
@@ -52,7 +52,7 @@ Python 3 works, because only the standard library is used):
 python3 website/tools/preview.py
 ```
 
-Open <http://127.0.0.1:8000/It-Helpdesk-Ticketing-System/>. The preview
+Open <http://127.0.0.1:8000/it-helpdesk-ticketing-system/>. The preview
 uses the same path as GitHub Pages and shows `404.html` for missing
 addresses, so links behave as they will online. It listens on `127.0.0.1`
 only. Stop it with Ctrl+C. In VS Code, run the task **Website: preview**;
@@ -85,7 +85,7 @@ published or that would be broken:
   alt text or dimensions; an inline script, style or event handler
 - a broken link, image, stylesheet or `#anchor`; a link outside the
   folder; a root-relative link (it would break under
-  `/It-Helpdesk-Ticketing-System/`); `http:`; a host other than
+  `/it-helpdesk-ticketing-system/`); `http:`; a host other than
   `github.com` and the site itself
 - a script that makes network requests, uses `eval` or inserts HTML
 
@@ -138,7 +138,7 @@ response, who can be assigned, and who is notified with which message
   no web fonts from elsewhere, no analytics, no embeds.
 - Relative links only (`assets/...`, `#install`), except in `404.html`,
   which GitHub Pages serves at any depth and therefore starts every link
-  with `/It-Helpdesk-Ticketing-System/`.
+  with `/it-helpdesk-ticketing-system/`.
 - No inline `<script>`, `<style>` or `style=""`: the page's Content
   Security Policy blocks them. Put styles in `site.css` and behaviour in
   the scripts. The structured data block (`application/ld+json`) is the
@@ -176,10 +176,10 @@ repository owner:
    outside your own network.
 
 The site address is
-`https://venil-chand.github.io/It-Helpdesk-Ticketing-System/`. GitHub
+`https://venil-chand.github.io/it-helpdesk-ticketing-system/`. GitHub
 Pages builds it from the repository's exact name, and the path is
-case-sensitive: `/it-helpdesk-ticketing-system/` is a different address,
-and it does not exist. The page's canonical link, share image
+case-sensitive: the same name with different capital letters is a
+different address, and it does not exist. The page's canonical link, share image
 (`og:image`) and structured data use the address, and `404.html` starts
 its links with the path. If the repository is renamed or gets a custom
 domain, update those, `BASE_PATH` in `tools/check_site.py` and `BASE` in

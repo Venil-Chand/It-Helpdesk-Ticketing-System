@@ -1,12 +1,12 @@
 """
 Preview the website on your own computer, served the way GitHub Pages
-serves it: under /It-Helpdesk-Ticketing-System/, with 404.html for any
+serves it: under /it-helpdesk-ticketing-system/, with 404.html for any
 missing address and no directory listings.
 
     python3 website/tools/preview.py               # port 8000
     python3 website/tools/preview.py --port 8080
 
-Then open http://127.0.0.1:8000/It-Helpdesk-Ticketing-System/ and stop
+Then open http://127.0.0.1:8000/it-helpdesk-ticketing-system/ and stop
 the server with Ctrl+C. It listens on 127.0.0.1 only, so nothing outside
 your computer can reach it. Only the Python standard library is used.
 """
@@ -18,7 +18,7 @@ import sys
 import threading
 from pathlib import Path
 
-BASE = "/It-Helpdesk-Ticketing-System/"
+BASE = "/it-helpdesk-ticketing-system/"
 PUBLIC = Path(__file__).resolve().parents[1] / "public"
 
 

@@ -63,7 +63,7 @@ class CheckSiteTests(unittest.TestCase):
         self.assertEqual(self.run_main("--repository-name", name)[0], 0)
 
     def test_a_path_in_the_wrong_case_is_refused(self):
-        name = check_site.BASE_PATH.strip("/").lower()
+        name = check_site.BASE_PATH.strip("/").swapcase()
         self.assertNotEqual(f"/{name}/", check_site.BASE_PATH)
         status, output = self.run_main("--repository-name", name)
         self.assertEqual(status, 1)
