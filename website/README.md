@@ -26,7 +26,7 @@ website/
 │   └── assets/
 │       ├── css/site.css    All styles, with the light and dark colour tokens
 │       ├── js/theme.js     Applies the saved theme before the page is drawn
-│       ├── js/site.js      Menu, theme switch, hero clock, screenshot tabs, copy buttons
+│       ├── js/site.js      Menu, theme switch, hero clock, screenshot tabs
 │       ├── js/showcase.js  The simulation (fictional data, the application's rules)
 │       ├── fonts/          Atkinson Hyperlegible Next and Mono, with their licences
 │       └── img/            Screenshots (WebP), share image, icons
@@ -97,19 +97,20 @@ and check:
 - **Keyboard and preferences:** the menu, the skip link, visible focus, the
   theme switch and the system dark mode, and reduced motion.
 - **The page's own features:** the hero clock and its pause button, the
-  screenshot tabs, the copy buttons and the 404 page.
+  screenshot tabs, the "Get it" links, the AI-assistance note in the footer
+  and the 404 page.
 - **Without JavaScript:** the page is still readable.
 - **The showcase:** a ticket's whole journey across the three roles.
   Typed text is shown as text, never run as HTML.
 
 ## Update it
 
-**Text.** Edit `public/index.html`. Keep the rules below. When a new
-version is released, update the hero's facts list, the testing section
-(results, run links and commit), the "Download version" link, and
-`"version"` in the structured data at the top of the page. Quote only
-numbers you can link to, such as the CI run on the released commit, and
-keep the "What these results do not show" list honest.
+**Text.** Edit `public/index.html`. Keep the rules below. The page is a
+product page for visitors: what the helpdesk does, the showcase, the
+screenshots and where to get it. Technical detail belongs in the
+documentation, not here. When a new version is released, update the
+hero's facts list, the "Download version" link in **Get it**, and
+`"version"` in the structured data at the top of the page.
 
 **Screenshots.** The page shows six of the eight screenshots in
 `docs/screenshots/`. After those change, regenerate the WebP files (this
@@ -136,7 +137,7 @@ response, who can be assigned, and who is notified with which message
 
 - Static files only. The page makes no request to any other site: no CDN,
   no web fonts from elsewhere, no analytics, no embeds.
-- Relative links only (`assets/...`, `#install`), except in `404.html`,
+- Relative links only (`assets/...`, `#get-it`), except in `404.html`,
   which GitHub Pages serves at any depth and therefore starts every link
   with `/it-helpdesk-ticketing-system/`.
 - No inline `<script>`, `<style>` or `style=""`: the page's Content

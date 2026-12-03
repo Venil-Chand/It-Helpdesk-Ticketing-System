@@ -1,7 +1,6 @@
 /*
  * Page behaviour: the menu on small screens, the theme switch, the hero's
- * response clock, the screenshot tabs, the copy buttons and the current
- * section in the menu. Everything works without this file; it only adds.
+ * response clock, the screenshot tabs and the current section in the menu. Everything works without this file; it only adds.
  * No network requests are made.
  */
 (function () {
@@ -245,57 +244,9 @@
     select(0, false);
   }
 
-  /* ---------- Copy buttons ---------- */
-
-  function setupCopy() {
-    var status = document.createElement("p");
-    status.className = "visually-hidden";
-    status.setAttribute("aria-live", "polite");
-    document.body.appendChild(status);
-
-    Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"), function (button) {
-      var code = button.parentElement.querySelector("code");
-      if (!code) return;
-      var label = button.textContent;
-      var pre = button.parentElement.querySelector("pre");
-      if (pre) pre.tabIndex = 0;
-
-      function done(message) {
-        button.textContent = message;
-        status.textContent = message === "Copied" ? "Commands copied to the clipboard" : message;
-        window.setTimeout(function () {
-          button.textContent = label;
-          status.textContent = "";
-        }, 2000);
-      }
-
-      button.addEventListener("click", function () {
-        var text = code.textContent;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(
-            function () { done("Copied"); },
-            function () { selectText(code); done("Select and copy"); }
-          );
-        } else {
-          selectText(code);
-          done("Select and copy");
-        }
-      });
-    });
-  }
-
-  function selectText(node) {
-    var range = document.createRange();
-    range.selectNodeContents(node);
-    var selection = window.getSelection();
-    selection.removeAllRanges();
-    selection.addRange(range);
-  }
-
   setupTheme();
   setupMenu();
   setupCurrentSection();
   setupHeroClock();
   setupGallery();
-  setupCopy();
 })();

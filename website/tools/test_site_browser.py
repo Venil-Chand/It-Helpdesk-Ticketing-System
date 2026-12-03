@@ -22,8 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import preview  # noqa: E402
 
 WIDTHS = (320, 360, 390, 768, 1024, 1280, 1440)
-NAV_SECTIONS = ("features", "showcase", "screenshots", "architecture",
-                "testing", "install", "open-source")
+NAV_SECTIONS = ("features", "showcase", "screenshots", "get-it")
 
 
 class SiteBrowserTests(unittest.TestCase):
@@ -136,9 +135,9 @@ class SiteBrowserTests(unittest.TestCase):
         expect(toggle).to_have_attribute("aria-expanded", "false")
         expect(toggle).to_be_focused()
         toggle.click()
-        page.locator('#nav-list a[href="#install"]').click()
+        page.locator('#nav-list a[href="#get-it"]').click()
         expect(toggle).to_have_attribute("aria-expanded", "false")
-        expect(page.locator("#install")).to_be_in_viewport()
+        expect(page.locator("#get-it")).to_be_in_viewport()
 
     def test_skip_link_is_the_first_stop_and_moves_to_the_content(self):
         page = self.open()
@@ -208,15 +207,22 @@ class SiteBrowserTests(unittest.TestCase):
         expect(page.get_by_role("tab", name="On a phone")).to_be_focused()
         expect(page.locator("#shot-phone")).to_be_visible()
 
-    def test_copy_buttons_copy_the_commands(self):
-        page = self.open(permissions=["clipboard-read", "clipboard-write"])
-        button = page.locator("#install [data-copy]").first
-        button.click()
-        expect(button).to_have_text("Copied")
-        copied = page.evaluate("navigator.clipboard.readText()")
-        self.assertEqual(copied, "git clone https://github.com/Venil-Chand/"
-                                 "it-helpdesk-ticketing-system.git\n"
-                                 "cd it-helpdesk-ticketing-system")
+    def test_get_it_links_to_the_release_the_guides_and_the_source(self):
+        page = self.open()
+        links = page.locator("#get-it .link-grid a")
+        self.assertEqual(links.count(), 4)
+        repo = "https://github.com/Venil-Chand/it-helpdesk-ticketing-system"
+        self.assertEqual([links.nth(i).get_attribute("href") for i in range(4)], [
+            repo + "/releases/tag/v1.0.1",
+            repo + "/blob/main/docs/INSTALLATION.md",
+            repo + "/blob/main/docs/PUBLIC_DEMO.md#try-it-on-your-own-computer",
+            repo,
+        ])
+
+    def test_the_footer_says_how_ai_assistance_was_used(self):
+        page = self.open()
+        expect(page.locator(".site-footer")).to_contain_text("Built with AI assistance")
+        expect(page.locator(".site-footer")).to_contain_text("directed and reviewed the work")
 
     def test_missing_page_gets_the_404_page(self):
         context = self.browser.new_context()
@@ -233,14 +239,14 @@ class SiteBrowserTests(unittest.TestCase):
         for shot in ("technician", "ticket", "employee", "inbox", "audit", "phone"):
             expect(page.locator(f"#shot-{shot}")).to_be_visible()
         expect(page.locator(".sim-nojs")).to_be_visible()
-        expect(page.locator('.nav-list a[href="#install"]')).to_be_visible()
+        expect(page.locator('.nav-list a[href="#get-it"]')).to_be_visible()
 
     # ---------- the showcase ----------
 
     def test_showcase_is_labelled_as_a_simulation(self):
         page = self.open()
         expect(page.locator(".sim-notice")).to_contain_text(
-            "This is a simulation, not the Flask application.")
+            "This is a simulation, not the real helpdesk.")
         tabs = page.locator("[data-sim-roles]").get_by_role("tab")
         self.assertEqual(tabs.count(), 3)
         expect(tabs.first).to_have_attribute("aria-selected", "true")
