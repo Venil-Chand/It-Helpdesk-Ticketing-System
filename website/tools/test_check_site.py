@@ -9,6 +9,7 @@ Only the Python standard library is used.
 
 import contextlib
 import io
+import re
 import shutil
 import sys
 import tempfile
@@ -19,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import check_site  # noqa: E402
 import preview  # noqa: E402
+import stamp_assets  # noqa: E402
 
 PUBLIC = Path(__file__).resolve().parents[1] / "public"
 
@@ -162,7 +164,7 @@ class CheckSiteTests(unittest.TestCase):
     # ---------- links ----------
 
     def test_a_broken_relative_link_is_refused(self):
-        self.edit_index('href="assets/css/site.css"', 'href="assets/css/missing.css"')
+        self.edit_index('href="assets/css/site.css?', 'href="assets/css/missing.css?')
         self.assert_caught("file not found")
 
     def test_a_broken_anchor_is_refused(self):
@@ -170,12 +172,41 @@ class CheckSiteTests(unittest.TestCase):
         self.assert_caught("no element with this id")
 
     def test_a_link_outside_the_folder_is_refused(self):
-        self.edit_index('href="assets/css/site.css"', 'href="../../README.md"')
+        self.edit_index('href="assets/css/site.css?', 'href="../../README.md?')
         self.assert_caught("points outside the published folder")
 
     def test_a_root_relative_link_is_refused(self):
-        self.edit_index('href="assets/css/site.css"', 'href="/assets/css/site.css"')
+        self.edit_index('href="assets/css/site.css?', 'href="/assets/css/site.css?')
         self.assert_caught("root-relative link")
+
+    # ---------- versions of stylesheets and scripts ----------
+
+    def test_a_stylesheet_link_without_its_version_is_refused(self):
+        index = self.folder / "index.html"
+        index.write_text(re.sub(r'(assets/css/site\.css)\?v=[0-9a-f]+', r"\1",
+                                index.read_text(encoding="utf-8")), encoding="utf-8")
+        self.assert_caught("needs ?v=")
+
+    def test_a_changed_script_with_the_old_version_is_refused(self):
+        script = self.folder / "assets" / "js" / "theme.js"
+        script.write_text(script.read_text() + "\n// changed\n")
+        problems = [p for p in self.problems() if "needs ?v=" in p]
+        # theme.js is linked from both pages, so both must be restamped
+        self.assertEqual(len(problems), 2, problems)
+
+    def test_stamping_brings_every_version_up_to_date(self):
+        for name in ("css/site.css", "js/site.js", "js/theme.js"):
+            asset = self.folder / "assets" / name
+            asset.write_text(asset.read_text() + "\n/* changed */\n")
+        self.assertTrue(any("needs ?v=" in p for p in self.problems()))
+        self.assertEqual(sorted(stamp_assets.stamp(self.folder)), ["404.html", "index.html"])
+        self.assertEqual(self.problems(), [])
+        self.assertEqual(stamp_assets.stamp(self.folder), [])
+
+    def test_the_published_pages_are_stamped(self):
+        copy = Path(self.tmp.name) / "copy"
+        shutil.copytree(PUBLIC, copy)
+        self.assertEqual(stamp_assets.stamp(copy), [], "run website/tools/stamp_assets.py")
 
     def test_plain_http_is_refused(self):
         self.edit_index('href="https://github.com/Venil-Chand/it-helpdesk-ticketing-system"',

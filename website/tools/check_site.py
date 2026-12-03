@@ -26,6 +26,10 @@ on anything that should not be public or that would be broken:
 * Links: every relative link, image, stylesheet, script and #anchor
   resolves inside the folder; external links use https and an approved
   host; only 404.html uses root-relative paths, under the site's path.
+* Versions: every stylesheet and script link ends in ?v= and the first
+  10 hex digits of the file's SHA-256, so a browser never shows a new page
+  with an old cached stylesheet or script. Run
+  website/tools/stamp_assets.py after changing one.
 * Scripts: no network requests, eval, or HTML injection.
 * Images: the social card is a 1200 x 630 PNG.
 
@@ -33,6 +37,7 @@ Only the Python standard library is used.
 """
 
 import argparse
+import hashlib
 import json
 import re
 import struct
@@ -46,6 +51,16 @@ from urllib.parse import unquote, urlsplit
 BASE_PATH = "/it-helpdesk-ticketing-system/"
 SITE_HOST = "venil-chand.github.io"
 DEFAULT_FOLDER = Path(__file__).resolve().parents[1] / "public"
+
+# Stylesheets and scripts are linked as file?v=<version>. GitHub Pages lets
+# browsers cache files for 10 minutes; a new version means a new address,
+# so a fresh page can never be drawn with an old stylesheet or script.
+VERSIONED_SUFFIXES = (".css", ".js")
+
+
+def asset_version(path):
+    """The first 10 hex digits of the file's SHA-256."""
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()[:10]
 
 ALLOWED_EXTENSIONS = {
     ".html", ".css", ".js", ".svg", ".png", ".webp", ".jpg", ".jpeg",
@@ -335,7 +350,8 @@ class Checker:
                 if not parts.path.startswith(BASE_PATH):
                     self.problem(path, f"{where}: not under {BASE_PATH}")
                     return
-                self.resolve(path, unquote(parts.path[len(BASE_PATH):]), parts.fragment, where)
+                self.resolve(path, unquote(parts.path[len(BASE_PATH):]), parts.fragment, where,
+                             parts.query)
             return
         if parts.scheme or url.startswith("//"):
             self.problem(path, f"{where}: unsupported link")
@@ -352,7 +368,8 @@ class Checker:
             if not parts.path.startswith(BASE_PATH):
                 self.problem(path, f"{where}: not under {BASE_PATH}")
                 return
-            self.resolve(path, unquote(parts.path[len(BASE_PATH):]), parts.fragment, where)
+            self.resolve(path, unquote(parts.path[len(BASE_PATH):]), parts.fragment, where,
+                         parts.query)
             return
         relative = (path.parent / unquote(parts.path)).resolve()
         try:
@@ -360,9 +377,9 @@ class Checker:
         except ValueError:
             self.problem(path, f"{where}: points outside the published folder")
             return
-        self.resolve(path, inside, parts.fragment, where)
+        self.resolve(path, inside, parts.fragment, where, parts.query)
 
-    def resolve(self, path, inside, fragment, where):
+    def resolve(self, path, inside, fragment, where, query=""):
         target = self.folder / inside if inside else self.folder
         if target.is_dir():
             target = target / "index.html"
@@ -370,6 +387,11 @@ class Checker:
             self.problem(path, f"{where}: file not found")
             return
         self.referenced.add(target.resolve())
+        if target.suffix in VERSIONED_SUFFIXES:
+            expected = f"v={asset_version(target)}"
+            if query != expected:
+                self.problem(path, f"{where}: needs ?{expected} so browsers never mix a new "
+                                   "page with an old cached file (run website/tools/stamp_assets.py)")
         if fragment and target.suffix == ".html":
             page = self.pages.get(target) or self.load(target)
             if page is not None and fragment not in page.ids:
