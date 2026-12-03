@@ -7,6 +7,8 @@ problem it must catch is caught when planted in a copy of the folder.
 Only the Python standard library is used.
 """
 
+import contextlib
+import io
 import shutil
 import sys
 import tempfile
@@ -16,6 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import check_site  # noqa: E402
+import preview  # noqa: E402
 
 PUBLIC = Path(__file__).resolve().parents[1] / "public"
 
@@ -47,6 +50,27 @@ class CheckSiteTests(unittest.TestCase):
 
     def test_the_published_folder_passes(self):
         self.assertEqual(check_site.check(PUBLIC)[0], [])
+
+    # ---------- the site's path ----------
+
+    def run_main(self, *args):
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            status = check_site.main([*args, str(PUBLIC)])
+        return status, output.getvalue()
+
+    def test_the_path_matching_the_repository_name_passes(self):
+        name = check_site.BASE_PATH.strip("/")
+        self.assertEqual(self.run_main("--repository-name", name)[0], 0)
+
+    def test_a_path_in_the_wrong_case_is_refused(self):
+        name = check_site.BASE_PATH.strip("/").lower()
+        self.assertNotEqual(f"/{name}/", check_site.BASE_PATH)
+        status, output = self.run_main("--repository-name", name)
+        self.assertEqual(status, 1)
+        self.assertIn("does not match the repository name", output)
+
+    def test_the_preview_serves_the_same_path(self):
+        self.assertEqual(preview.BASE, check_site.BASE_PATH)
 
     # ---------- files that must never be published ----------
 

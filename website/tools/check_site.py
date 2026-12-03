@@ -4,9 +4,14 @@ Check website/public before it is published to GitHub Pages.
     python3 website/tools/check_site.py                  # website/public
     python3 website/tools/check_site.py path/to/folder
     python3 website/tools/check_site.py --list-external  # also print links
+    python3 website/tools/check_site.py --repository-name It-Helpdesk-Ticketing-System
 
 Everything in the folder is published, so the check fails (exit status 1)
 on anything that should not be public or that would be broken:
+
+* Path: GitHub Pages serves the site under the repository's exact name,
+  and the path is case-sensitive. With --repository-name (the workflow
+  passes it), the check fails unless the site's path is /<name>/.
 
 * Files: only static website file types; no hidden files, source code,
   databases, archives, keys or environment files; every file is used by a
@@ -36,7 +41,9 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-BASE_PATH = "/it-helpdesk-ticketing-system/"
+# The repository's exact name, case included: /it-helpdesk-ticketing-system/
+# is a different address on GitHub Pages, and it does not exist
+BASE_PATH = "/It-Helpdesk-Ticketing-System/"
 SITE_HOST = "venil-chand.github.io"
 DEFAULT_FOLDER = Path(__file__).resolve().parents[1] / "public"
 
@@ -442,8 +449,16 @@ def main(argv=None):
     parser.add_argument("folder", nargs="?", default=str(DEFAULT_FOLDER))
     parser.add_argument("--list-external", action="store_true",
                         help="print every external link (to check them online)")
+    parser.add_argument("--repository-name",
+                        help="fail unless the site's path is /NAME/ (GitHub Pages paths "
+                             "follow the repository's exact name, case included)")
     args = parser.parse_args(argv)
     problems, checker = check(args.folder)
+    if args.repository_name is not None and f"/{args.repository_name}/" != BASE_PATH:
+        problems.append(f"the site's path {BASE_PATH} does not match the repository name "
+                        f"{args.repository_name!r}: GitHub Pages serves the site under "
+                        f"/{args.repository_name}/ (update BASE_PATH, the page's own "
+                        f"addresses, 404.html and preview.py)")
     if args.list_external:
         for url in sorted(checker.external):
             print(url)
